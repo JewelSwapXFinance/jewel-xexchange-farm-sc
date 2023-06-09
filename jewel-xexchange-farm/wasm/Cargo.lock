@@ -44,10 +44,315 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "baf1de4339761588bc0619e3cbc0120ee582ebb74b53b4efbf79117bd2da40fd"
 
 [[package]]
+name = "common-types"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "multiversx-sc",
+]
+
+[[package]]
+name = "common_errors"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "multiversx-sc",
+]
+
+[[package]]
+name = "common_structs"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "fixed-supply-token",
+ "math",
+ "mergeable",
+ "multiversx-sc",
+ "unwrappable",
+]
+
+[[package]]
+name = "config"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "multiversx-sc",
+ "pausable",
+ "permissions_module",
+ "token_send",
+]
+
+[[package]]
+name = "contexts"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "config",
+ "farm_token",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "pausable",
+ "permissions_module",
+ "rewards",
+ "token_merge_helper",
+ "token_send",
+]
+
+[[package]]
+name = "either"
+version = "1.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7fcaabb2fef8c910e7f4c7ce9f67a1283a1715879a7c230ca9d6d1ae31f16d91"
+
+[[package]]
 name = "endian-type"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c34f04666d835ff5d62e058c3995147c06f42fe86ff053337632bca83e42702d"
+
+[[package]]
+name = "energy-factory"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_structs",
+ "legacy_token_decode_module",
+ "math",
+ "mergeable",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "sc_whitelist_module",
+ "simple-lock",
+ "unwrappable",
+ "utils",
+]
+
+[[package]]
+name = "energy-factory-mock"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "energy-query",
+ "multiversx-sc",
+]
+
+[[package]]
+name = "energy-query"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "energy-factory",
+ "multiversx-sc",
+]
+
+[[package]]
+name = "events"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_structs",
+ "contexts",
+ "multiversx-sc",
+]
+
+[[package]]
+name = "farm"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "config",
+ "contexts",
+ "energy-query",
+ "events",
+ "farm-boosted-yields",
+ "farm_base_impl",
+ "farm_token",
+ "fixed-supply-token",
+ "mergeable",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "pair",
+ "pausable",
+ "permissions_module",
+ "rewards",
+ "sc_whitelist_module",
+ "token_send",
+ "utils",
+ "week-timekeeping",
+ "weekly-rewards-splitting",
+]
+
+[[package]]
+name = "farm-boosted-yields"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common-types",
+ "config",
+ "energy-query",
+ "multiversx-sc",
+ "pausable",
+ "permissions_module",
+ "week-timekeeping",
+ "weekly-rewards-splitting",
+]
+
+[[package]]
+name = "farm-staking"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "config",
+ "contexts",
+ "energy-factory",
+ "energy-query",
+ "events",
+ "farm",
+ "farm-boosted-yields",
+ "farm_base_impl",
+ "farm_token",
+ "fixed-supply-token",
+ "math",
+ "mergeable",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "pair",
+ "pausable",
+ "permissions_module",
+ "rewards",
+ "sc_whitelist_module",
+ "token_send",
+ "utils",
+ "week-timekeeping",
+ "weekly-rewards-splitting",
+]
+
+[[package]]
+name = "farm-staking-proxy"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_structs",
+ "config",
+ "farm",
+ "farm-staking",
+ "fixed-supply-token",
+ "hex-literal",
+ "mergeable",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "pair",
+ "pausable",
+ "rewards",
+ "sc_whitelist_module",
+ "token_send",
+ "unwrappable",
+ "utils",
+]
+
+[[package]]
+name = "farm-with-locked-rewards"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "config",
+ "contexts",
+ "energy-factory",
+ "energy-query",
+ "events",
+ "farm",
+ "farm-boosted-yields",
+ "farm_base_impl",
+ "farm_token",
+ "fixed-supply-token",
+ "locking_module",
+ "mergeable",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "pausable",
+ "permissions_module",
+ "rewards",
+ "sc_whitelist_module",
+ "token_send",
+ "utils",
+ "week-timekeeping",
+ "weekly-rewards-splitting",
+]
+
+[[package]]
+name = "farm_base_impl"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "config",
+ "contexts",
+ "events",
+ "farm_token",
+ "fixed-supply-token",
+ "mergeable",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "pausable",
+ "permissions_module",
+ "rewards",
+ "token_merge_helper",
+ "token_send",
+ "utils",
+]
+
+[[package]]
+name = "farm_token"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "config",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "pausable",
+ "permissions_module",
+ "token_send",
+]
+
+[[package]]
+name = "fees-collector"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common-types",
+ "common_errors",
+ "energy-factory",
+ "energy-query",
+ "locking_module",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "sc_whitelist_module",
+ "simple-lock",
+ "utils",
+ "week-timekeeping",
+ "weekly-rewards-splitting",
+]
+
+[[package]]
+name = "fixed-supply-token"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "multiversx-sc",
+]
 
 [[package]]
 name = "hashbrown"
@@ -71,10 +376,43 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7ebdb29d2ea9ed0083cd8cece49bbd968021bd99b0849edb4a9a7ee0fdf6a4e0"
 
 [[package]]
+name = "itertools"
+version = "0.10.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b0fd2260e829bddf4cb6ea802289de2f86d6a7a690192fbe91b3f46e0f2c8473"
+dependencies = [
+ "either",
+]
+
+[[package]]
 name = "jewel-xexchange-farm"
 version = "0.0.1"
 dependencies = [
+ "common_structs",
+ "config",
+ "energy-factory",
+ "energy-query",
+ "farm",
+ "farm-boosted-yields",
+ "farm-staking",
+ "farm-staking-proxy",
+ "farm-with-locked-rewards",
+ "farm_token",
+ "fees-collector",
+ "legacy_token_decode_module",
+ "lkmex-transfer",
+ "locked-token-wrapper",
+ "locking_module",
+ "mergeable",
  "multiversx-sc",
+ "multiversx-sc-modules",
+ "pair",
+ "pausable",
+ "permissions_module",
+ "sc_whitelist_module",
+ "simple-lock",
+ "token_send",
+ "utils",
 ]
 
 [[package]]
@@ -86,10 +424,69 @@ dependencies = [
 ]
 
 [[package]]
+name = "legacy_token_decode_module"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_structs",
+ "multiversx-sc",
+ "utils",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.146"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f92be4933c13fd498862a9e02a3055f8a8d9c039ce33db97306fd5a6caa7f29b"
+
+[[package]]
+name = "lkmex-transfer"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_structs",
+ "energy-factory",
+ "energy-query",
+ "legacy_token_decode_module",
+ "multiversx-sc",
+ "simple-lock",
+ "utils",
+]
+
+[[package]]
+name = "locked-token-wrapper"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_structs",
+ "energy-factory",
+ "energy-factory-mock",
+ "energy-query",
+ "legacy_token_decode_module",
+ "lkmex-transfer",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "simple-lock",
+ "utils",
+]
+
+[[package]]
+name = "locking_module"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "energy-factory",
+ "multiversx-sc",
+ "simple-lock",
+]
+
+[[package]]
+name = "math"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "multiversx-sc",
+]
 
 [[package]]
 name = "memory_units"
@@ -98,10 +495,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8452105ba047068f40ff7093dd1d9da90898e63dd61736462e9cdda6a90ad3c3"
 
 [[package]]
+name = "mergeable"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "multiversx-sc",
+]
+
+[[package]]
 name = "multiversx-sc"
-version = "0.39.8"
+version = "0.39.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "31561133b64837f1a7835ae4ba96383ab07d9ce401e703ad2a37aef45789a1e7"
+checksum = "ecfb3e03ac6e08114963a54e15a3c78c28e57cc0e31836e870450b35085bdf8d"
 dependencies = [
  "bitflags",
  "hashbrown",
@@ -136,9 +541,9 @@ dependencies = [
 
 [[package]]
 name = "multiversx-sc-derive"
-version = "0.39.8"
+version = "0.39.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23187464277575f8055c92cffbd664592825591f5cebb8dae038d2af04c5e639"
+checksum = "b6eb54a7d452eb09f5de159ee9b4d1fb9ec79cf49f1602ebd3efc8532015a4ea"
 dependencies = [
  "hex",
  "proc-macro2",
@@ -148,10 +553,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "multiversx-sc-wasm-adapter"
-version = "0.39.8"
+name = "multiversx-sc-modules"
+version = "0.39.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af5fee54f1498ec8181593cd54a96ef7436543ad78848e2e805b9b62c27c4095"
+checksum = "f12284a3e31c0852b6ca0ce8306d3f404c3712b996a05ed78e97e765c98461f3"
+dependencies = [
+ "multiversx-sc",
+]
+
+[[package]]
+name = "multiversx-sc-wasm-adapter"
+version = "0.39.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee69fa831cdd5a7ea1aedbb6356a55792b821396f48360a6194f4131eddd1045"
 dependencies = [
  "multiversx-sc",
  "wee_alloc",
@@ -182,6 +596,41 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dd8b5dd2ae5ed71462c540258bedcb51965123ad7e7ccf4b9a8cafaa4a63576d"
 
 [[package]]
+name = "pair"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "fees-collector",
+ "itertools",
+ "multiversx-sc",
+ "pausable",
+ "permissions_module",
+ "simple-lock",
+ "token_send",
+]
+
+[[package]]
+name = "pausable"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "multiversx-sc",
+ "permissions_module",
+]
+
+[[package]]
+name = "permissions_module"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "bitflags",
+ "common_errors",
+ "multiversx-sc",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.60"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -210,6 +659,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "rewards"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "config",
+ "farm_token",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "pausable",
+ "permissions_module",
+ "token_send",
+]
+
+[[package]]
+name = "sc_whitelist_module"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "multiversx-sc",
+]
+
+[[package]]
+name = "simple-lock"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_structs",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+]
+
+[[package]]
 name = "smallvec"
 version = "1.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -227,10 +711,48 @@ dependencies = [
 ]
 
 [[package]]
+name = "token_merge_helper"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "multiversx-sc",
+]
+
+[[package]]
+name = "token_send"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_errors",
+ "common_structs",
+ "multiversx-sc",
+]
+
+[[package]]
 name = "unicode-ident"
 version = "1.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b15811caf2415fb889178633e7724bad2509101cde276048e013b9def5e51fa0"
+
+[[package]]
+name = "unwrappable"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "multiversx-sc",
+]
+
+[[package]]
+name = "utils"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common_structs",
+ "fixed-supply-token",
+ "mergeable",
+ "multiversx-sc",
+]
 
 [[package]]
 name = "version_check"
@@ -248,6 +770,28 @@ dependencies = [
  "libc",
  "memory_units",
  "winapi",
+]
+
+[[package]]
+name = "week-timekeeping"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common-types",
+ "multiversx-sc",
+]
+
+[[package]]
+name = "weekly-rewards-splitting"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "common-types",
+ "energy-query",
+ "math",
+ "multiversx-sc",
+ "unwrappable",
+ "week-timekeeping",
 ]
 
 [[package]]
