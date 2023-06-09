@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                            0
-// Async Callback (empty):               1
-// Total number of exported functions:   2
+// Endpoints:                           37
+// Async Callback:                       1
+// Total number of exported functions:  39
 
 #![no_std]
 #![feature(alloc_error_handler, lang_items)]
@@ -18,7 +18,43 @@ multiversx_sc_wasm_adapter::panic_handler!();
 multiversx_sc_wasm_adapter::endpoints! {
     jewel_xexchange_farm
     (
+        registerWrappedFarmToken
+        registerUnstakeFarmToken
+        registerWrappedMetastakingToken
+        registerUnstakeMetastakingToken
+        setExitPenaltyPercent
+        addFarms
+        removeFarms
+        addMetastakingAddresses
+        removeMetastakingAddresses
+        getFarmState
+        getFarmingTokenId
+        getFarmTokenId
+        getDivisionSafetyConstant
+        getMinimumFarmingEpoch
+        getDualYieldTokenId
+        getLpFarmTokenId
+        getStakingTokenId
+        getLpFarmAddress
+        getStakingFarmAddress
+        getWrappedFarmTokenId
+        getUnstakeFarmTokenId
+        getWrappedMetastakingTokenId
+        getUnstakeMetastakingTokenId
+        getExitPenaltyPercent
+        lockEnergyTokens
+        extendLockPeriod
+        getInternalLockedTokens
+        addAdmin
+        removeAdmin
+        updateOwnerOrAdmin
+        getPermissions
+        setEnergyFactoryAddress
+        getEnergyFactoryAddress
+        issueWrappedToken
+        setTransferRoleWrappedToken
+        unsetTransferRoleWrappedToken
+        getWrappedTokenId
+        callBack
     )
 }
-
-multiversx_sc_wasm_adapter::empty_callback! {}
