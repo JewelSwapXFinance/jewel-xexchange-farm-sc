@@ -3,7 +3,7 @@ multiversx_sc::derive_imports!();
 
 use common_structs::Epoch;
 
-use crate::common::{
+use crate::{common::{
     errors::{
         ERROR_DIVISION_CONSTANT_VALUE, ERROR_FARM_ALREADY_DEFINED, ERROR_FARM_DOES_NOT_EXIST,
         ERROR_FARM_HAS_FUNDS, ERROR_METASTAKING_ALREADY_DEFINED, ERROR_METASTAKING_DOES_NOT_EXIST,
@@ -11,9 +11,7 @@ use crate::common::{
     },
     rewards_wrapper::RewardsWrapper,
     structs::{FarmState, MetastakingState},
-};
-
-pub const MAX_PERCENTAGE: u64 = 10_000; // 100.00%
+}, constants::MAX_PERCENTAGE};
 
 #[multiversx_sc::module]
 pub trait JxfConfigModule: // Jewel xExchange Farm Config
