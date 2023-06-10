@@ -28,6 +28,7 @@ pub trait JewelXexchangeFarmContract:
     + logic::locked_token_logic::LockedTokenLogicModule
     + logic::farm_logic::FarmInteractionsModule
     + logic::metastaking_logic::MetastakingLogicModule
+    + logic::fee_collector_logic::FeesCollectorLogicModule
 {
     #[init]
     fn init(
