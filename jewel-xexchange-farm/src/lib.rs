@@ -24,8 +24,10 @@ pub trait JewelXexchangeFarmContract:
     + jxf_config::JxfConfigModule
     + interactors::locked_token_interactor::LockedTokenInteractorModule
     + interactors::farm_interactor::FarmInteractorModule
+    + interactors::metastaking_interactor::MetastakingInteractorModule
     + logic::locked_token_logic::LockedTokenLogicModule
     + logic::farm_logic::FarmInteractionsModule
+    + logic::metastaking_logic::MetastakingLogicModule
 {
     #[init]
     fn init(
