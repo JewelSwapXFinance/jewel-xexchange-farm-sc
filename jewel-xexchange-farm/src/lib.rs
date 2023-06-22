@@ -24,10 +24,8 @@ pub trait JewelXexchangeFarmContract:
     + jxf_config::JxfConfigModule
     + interactors::locked_token_interactor::LockedTokenInteractorModule
     + interactors::farm_interactor::FarmInteractorModule
-    + interactors::metastaking_interactor::MetastakingInteractorModule
     + logic::locked_token_logic::LockedTokenLogicModule
     + logic::farm_logic::FarmInteractionsModule
-    + logic::metastaking_logic::MetastakingLogicModule
     + logic::fee_collector_logic::FeesCollectorLogicModule
 {
     #[init]
@@ -42,10 +40,10 @@ pub trait JewelXexchangeFarmContract:
         self.require_sc_address(&fees_collector_sc_address);
         self.require_sc_address(&locked_token_wrapper_sc_address);
 
-        // self.energy_factory_address()
-        //     .set_if_empty(energy_factory_address);
-        // self.fees_collector_sc_address()
-        //     .set_if_empty(fees_collector_sc_address);
+        self.energy_factory_address()
+            .set_if_empty(energy_factory_address);
+        self.fees_collector_sc_address()
+            .set_if_empty(fees_collector_sc_address);
         self.locked_token_wrapper_sc_address()
             .set_if_empty(locked_token_wrapper_sc_address);
         self.set_exit_penalty_percent(exit_penalty_percent);

@@ -6,11 +6,10 @@ use common_structs::Epoch;
 use crate::{common::{
     errors::{
         ERROR_DIVISION_CONSTANT_VALUE, ERROR_FARM_ALREADY_DEFINED, ERROR_FARM_DOES_NOT_EXIST,
-        ERROR_FARM_HAS_FUNDS, ERROR_METASTAKING_ALREADY_DEFINED, ERROR_METASTAKING_DOES_NOT_EXIST,
-        ERROR_METASTAKING_HAS_FUNDS, ERROR_PERCENTAGE_VALUE,
+        ERROR_FARM_HAS_FUNDS, ERROR_PERCENTAGE_VALUE,
     },
     rewards_wrapper::RewardsWrapper,
-    structs::{FarmState, MetastakingState},
+    structs::{FarmState},
 }, constants::MAX_PERCENTAGE};
 
 #[multiversx_sc::module]
@@ -49,46 +48,6 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     ) {
         let payment_amount = self.call_value().egld_value();
         self.unstake_farm_token().issue_and_set_all_roles(
-            EsdtTokenType::Meta,
-            payment_amount,
-            token_display_name,
-            token_ticker,
-            num_decimals,
-            None,
-        );
-    }
-
-    #[only_owner]
-    #[payable("EGLD")]
-    #[endpoint(registerWrappedMetastakingToken)]
-    fn register_wrapped_metastaking_token(
-        &self,
-        token_display_name: ManagedBuffer,
-        token_ticker: ManagedBuffer,
-        num_decimals: usize,
-    ) {
-        let payment_amount = self.call_value().egld_value();
-        self.wrapped_metastaking_token().issue_and_set_all_roles(
-            EsdtTokenType::Meta,
-            payment_amount,
-            token_display_name,
-            token_ticker,
-            num_decimals,
-            None,
-        );
-    }
-
-    #[only_owner]
-    #[payable("EGLD")]
-    #[endpoint(registerUnstakeMetastakingToken)]
-    fn register_unstake_metastaking_token(
-        &self,
-        token_display_name: ManagedBuffer,
-        token_ticker: ManagedBuffer,
-        num_decimals: usize,
-    ) {
-        let payment_amount = self.call_value().egld_value();
-        self.unstake_metastaking_token().issue_and_set_all_roles(
             EsdtTokenType::Meta,
             payment_amount,
             token_display_name,
@@ -140,62 +99,6 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
             let farm_state = farm_state_mapper.get();
             require!(farm_state.farm_staked_value == 0, ERROR_FARM_HAS_FUNDS);
             farm_state_mapper.clear();
-        }
-    }
-
-    #[endpoint(addMetastakingAddresses)]
-    fn add_metastaking_addresses(&self, metastaking_addresses: MultiValueEncoded<ManagedAddress>) {
-        self.require_caller_has_owner_permissions();
-        for metastaking_address in metastaking_addresses {
-            let metastaking_state_mapper = self.metastaking_state(&metastaking_address);
-            require!(
-                metastaking_state_mapper.is_empty(),
-                ERROR_METASTAKING_ALREADY_DEFINED
-            );
-            self.require_sc_address(&metastaking_address);
-
-            let lp_farm_address = self.get_lp_farm_address(&metastaking_address);
-            self.require_sc_address(&lp_farm_address);
-            self.lp_farm_metastaking_address(&lp_farm_address)
-                .set(metastaking_address);
-
-            let metastaking_state = MetastakingState {
-                metastaking_token_supply: BigUint::zero(),
-                dual_yield_amount: BigUint::zero(),
-                dual_yield_token_nonce: 0u64,
-                lp_farm_reward_token_nonce: 0u64,
-                lp_farm_reward_reserve: BigUint::zero(),
-                staking_reward_reserve: BigUint::zero(),
-                lp_farm_rps: BigUint::zero(),
-                staking_rps: BigUint::zero(),
-            };
-            metastaking_state_mapper.set(metastaking_state);
-        }
-    }
-
-    #[endpoint(removeMetastakingAddresses)]
-    fn remove_metastaking_addresses(
-        &self,
-        metastaking_addresses: MultiValueEncoded<ManagedAddress>,
-    ) {
-        self.require_caller_has_owner_permissions();
-        for metastaking_address in metastaking_addresses {
-            let metastaking_state_mapper = self.metastaking_state(&metastaking_address);
-            require!(
-                !metastaking_state_mapper.is_empty(),
-                ERROR_METASTAKING_DOES_NOT_EXIST
-            );
-            let metastaking_state = metastaking_state_mapper.get();
-            require!(
-                metastaking_state.metastaking_token_supply == 0,
-                ERROR_METASTAKING_HAS_FUNDS
-            );
-
-            let lp_farm_address = self.get_lp_farm_address(&metastaking_address);
-            self.require_sc_address(&lp_farm_address);
-            self.lp_farm_metastaking_address(&lp_farm_address).clear();
-
-            metastaking_state_mapper.clear();
         }
     }
 
@@ -330,14 +233,6 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[storage_mapper("unstakeFarmTokenId")]
     fn unstake_farm_token(&self) -> NonFungibleTokenMapper;
 
-    #[view(getWrappedMetastakingTokenId)]
-    #[storage_mapper("wrappedMetastakingTokenId")]
-    fn wrapped_metastaking_token(&self) -> NonFungibleTokenMapper;
-
-    #[view(getUnstakeMetastakingTokenId)]
-    #[storage_mapper("unstakeMetastakingTokenId")]
-    fn unstake_metastaking_token(&self) -> NonFungibleTokenMapper;
-
     #[view(getExitPenaltyPercent)]
     #[storage_mapper("exitPenaltyPercent")]
     fn exit_penalty_percent(&self) -> SingleValueMapper<u64>;
@@ -347,16 +242,4 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
 
     #[storage_mapper("farmState")]
     fn farm_state(&self, farm_address: &ManagedAddress) -> SingleValueMapper<FarmState<Self::Api>>;
-
-    #[storage_mapper("metastakingState")]
-    fn metastaking_state(
-        &self,
-        metastaking_address: &ManagedAddress,
-    ) -> SingleValueMapper<MetastakingState<Self::Api>>;
-
-    #[storage_mapper("lpFarmMetastakingAddress")]
-    fn lp_farm_metastaking_address(
-        &self,
-        farm_address: &ManagedAddress,
-    ) -> SingleValueMapper<ManagedAddress>;
 }

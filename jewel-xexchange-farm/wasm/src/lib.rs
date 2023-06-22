@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           46
+// Endpoints:                           36
 // Async Callback:                       1
-// Total number of exported functions:  48
+// Total number of exported functions:  38
 
 #![no_std]
 #![feature(alloc_error_handler, lang_items)]
@@ -30,13 +30,9 @@ multiversx_sc_wasm_adapter::endpoints! {
         getWrappedTokenId
         registerWrappedFarmToken
         registerUnstakeFarmToken
-        registerWrappedMetastakingToken
-        registerUnstakeMetastakingToken
         setExitPenaltyPercent
         addFarms
         removeFarms
-        addMetastakingAddresses
-        removeMetastakingAddresses
         getFarmState
         getFarmingTokenId
         getFarmTokenId
@@ -49,8 +45,6 @@ multiversx_sc_wasm_adapter::endpoints! {
         getStakingFarmAddress
         getWrappedFarmTokenId
         getUnstakeFarmTokenId
-        getWrappedMetastakingTokenId
-        getUnstakeMetastakingTokenId
         getExitPenaltyPercent
         lockEnergyTokens
         extendLockPeriod
@@ -59,10 +53,6 @@ multiversx_sc_wasm_adapter::endpoints! {
         claimUserRewards
         unstakeFarm
         unbondFarm
-        enterMetastaking
-        unstakeMetastaking
-        unbondMetastaking
-        claimMetastakingRewards
         claimFeesCollectorRewards
         callBack
     )
