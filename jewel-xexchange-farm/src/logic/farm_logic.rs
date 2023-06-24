@@ -204,7 +204,7 @@ pub trait FarmInteractionsModule:
         self.claim_and_compute_user_rewards(&empty_payment, &farm_address, &mut farm_state_mapper);
 
         let exit_farm_result = self.call_exit_farm(farm_address, unstake_payment);
-        let (mut farming_tokens, locked_rewards_payment, _) = exit_farm_result.into_tuple();
+        let (farming_tokens, locked_rewards_payment, _) = exit_farm_result.into_tuple();
 
         farm_state_mapper.update(|config| {
             config.farm_unstaked_value -= &payment.amount;
@@ -215,7 +215,10 @@ pub trait FarmInteractionsModule:
             payment.token_nonce,
             &payment.amount,
         );
-        self.apply_fee(&mut farming_tokens);
+
+        // take fee from User's farm tokens
+        // self.apply_fee(&mut farming_tokens);
+
         let mut user_payments = ManagedVec::from_single_item(farming_tokens);
         if locked_rewards_payment.amount > 0 {
             user_payments.push(locked_rewards_payment);
