@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           36
+// Endpoints:                           34
 // Async Callback:                       1
-// Total number of exported functions:  38
+// Total number of exported functions:  36
 
 #![no_std]
 #![feature(alloc_error_handler, lang_items)]
@@ -18,6 +18,8 @@ multiversx_sc_wasm_adapter::panic_handler!();
 multiversx_sc_wasm_adapter::endpoints! {
     jewel_xexchange_farm
     (
+        viewBaseContext
+        viewFarms
         addAdmin
         removeAdmin
         updateOwnerOrAdmin
@@ -38,14 +40,10 @@ multiversx_sc_wasm_adapter::endpoints! {
         getFarmTokenId
         getDivisionSafetyConstant
         getMinimumFarmingEpoch
-        getDualYieldTokenId
-        getLpFarmTokenId
-        getStakingTokenId
-        getLpFarmAddress
-        getStakingFarmAddress
         getWrappedFarmTokenId
         getUnstakeFarmTokenId
         getExitPenaltyPercent
+        getFarmAddresses
         lockEnergyTokens
         extendLockPeriod
         getInternalLockedTokens

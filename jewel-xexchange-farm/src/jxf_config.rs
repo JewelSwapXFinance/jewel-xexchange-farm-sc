@@ -85,6 +85,7 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
                 farm_rps: BigUint::zero(),
             };
             farm_state_mapper.set(farm_state);
+            self.farm_addresses().insert(farm_addr);
         }
     }
 
@@ -99,6 +100,7 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
             let farm_state = farm_state_mapper.get();
             require!(farm_state.farm_staked_value == 0, ERROR_FARM_HAS_FUNDS);
             farm_state_mapper.clear();
+            self.farm_addresses().swap_remove(&farm);
         }
     }
 
@@ -155,49 +157,6 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
         self.minimum_farming_epochs().get_from_address(farm_address)
     }
 
-    #[view(getDualYieldTokenId)]
-    fn get_dual_yield_token(&self, metastaking_address: &ManagedAddress) -> TokenIdentifier {
-        let dual_yield_token_id = self
-            .dual_yield_token_id()
-            .get_from_address(metastaking_address);
-        self.require_valid_token_id(&dual_yield_token_id);
-        dual_yield_token_id
-    }
-
-    #[view(getLpFarmTokenId)]
-    fn get_lp_farm_token(&self, metastaking_address: &ManagedAddress) -> TokenIdentifier {
-        let lp_farm_token_id = self
-            .lp_farm_token_id()
-            .get_from_address(metastaking_address);
-        self.require_valid_token_id(&lp_farm_token_id);
-        lp_farm_token_id
-    }
-
-    #[view(getStakingTokenId)]
-    fn get_staking_token(&self, metastaking_address: &ManagedAddress) -> TokenIdentifier {
-        let staking_token_id = self
-            .staking_token_id()
-            .get_from_address(metastaking_address);
-        self.require_valid_token_id(&staking_token_id);
-        staking_token_id
-    }
-
-    #[view(getLpFarmAddress)]
-    fn get_lp_farm_address(&self, metastaking_address: &ManagedAddress) -> ManagedAddress {
-        let lp_farm_address = self.lp_farm_address().get_from_address(metastaking_address);
-        self.require_sc_address(&lp_farm_address);
-        lp_farm_address
-    }
-
-    #[view(getStakingFarmAddress)]
-    fn get_staking_farm_address(&self, metastaking_address: &ManagedAddress) -> ManagedAddress {
-        let staking_farm_address = self
-            .staking_farm_address()
-            .get_from_address(metastaking_address);
-        self.require_sc_address(&staking_farm_address);
-        staking_farm_address
-    }
-
     #[storage_mapper("farm_token_id")]
     fn farm_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
 
@@ -210,20 +169,8 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[storage_mapper("minimum_farming_epochs")]
     fn minimum_farming_epochs(&self) -> SingleValueMapper<Epoch>;
 
-    #[storage_mapper("dualYieldTokenId")]
-    fn dual_yield_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
-
-    #[storage_mapper("lpFarmTokenId")]
-    fn lp_farm_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
-
-    #[storage_mapper("stakingTokenId")]
-    fn staking_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
-
     #[storage_mapper("lpFarmAddress")]
     fn lp_farm_address(&self) -> SingleValueMapper<ManagedAddress>;
-
-    #[storage_mapper("stakingFarmAddress")]
-    fn staking_farm_address(&self) -> SingleValueMapper<ManagedAddress>;
 
     #[view(getWrappedFarmTokenId)]
     #[storage_mapper("wrappedFarmTokenId")]
@@ -242,4 +189,8 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
 
     #[storage_mapper("farmState")]
     fn farm_state(&self, farm_address: &ManagedAddress) -> SingleValueMapper<FarmState<Self::Api>>;
+
+    #[view(getFarmAddresses)]
+    #[storage_mapper("farm_addresses")]
+    fn farm_addresses(&self) -> UnorderedSetMapper<ManagedAddress>;
 }

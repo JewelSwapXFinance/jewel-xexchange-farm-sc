@@ -5,9 +5,11 @@ multiversx_sc::imports!();
 pub mod common;
 pub mod interactors;
 pub mod logic;
+pub mod contexts;
 pub mod jxf_config;
 pub mod constants;
 
+use contexts::*;
 use permissions_module::Permissions;
 
 #[multiversx_sc::contract]
@@ -50,5 +52,30 @@ pub trait JewelXexchangeFarmContract:
 
         let caller = self.blockchain().get_caller();
         self.add_permissions(caller, Permissions::OWNER);
+    }
+
+    #[view(viewBaseContext)]
+    fn view_base_context(&self) -> BaseContext<Self::Api> {
+        BaseContext {
+            energy_factory_address: self.energy_factory_address().get(),
+            fees_collector_sc_address: self.fees_collector_sc_address().get(),
+            locked_token_wrapper_sc_address: self.locked_token_wrapper_sc_address().get(),
+
+            wrapped_farm_token: self.wrapped_farm_token().get_token_id(),
+            unstake_farm_token: self.unstake_farm_token().get_token_id(),
+        }
+    }
+
+    #[view(viewFarms)]
+    fn view_farms(&self) -> ManagedVec<Self::Api, FarmContext<Self::Api>> {
+        self.farm_addresses()
+            .iter()
+            .map(|farm_addr| FarmContext {
+                farm_address: farm_addr.clone(),
+                farm_state: self.farm_state(&farm_addr).get(),
+                division_safety_constant: self.get_division_safety_constant(&farm_addr),
+                minimum_farming_epochs: self.get_minimum_farming_epochs(&farm_addr),
+            })
+            .collect::<ManagedVec<Self::Api, FarmContext<Self::Api>>>()
     }
 }
