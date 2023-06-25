@@ -72,8 +72,10 @@ pub trait JewelXexchangeFarmContract:
             .iter()
             .map(|farm_addr| FarmContext {
                 farm_address: farm_addr.clone(),
+                farm_token_id: self.get_farm_token(&farm_addr),
+                farming_token_id: self.get_farming_token(&farm_addr),
                 farm_state: self.farm_state(&farm_addr).get(),
-                division_safety_constant: self.get_division_safety_constant(&farm_addr),
+                // division_safety_constant: self.get_division_safety_constant(&farm_addr),
                 minimum_farming_epochs: self.get_minimum_farming_epochs(&farm_addr),
             })
             .collect::<ManagedVec<Self::Api, FarmContext<Self::Api>>>()

@@ -18,7 +18,9 @@ pub struct BaseContext<M: ManagedTypeApi> {
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]
 pub struct FarmContext<M: ManagedTypeApi> {
     pub farm_address: ManagedAddress<M>,
+    pub farm_token_id: TokenIdentifier<M>,
+    pub farming_token_id: TokenIdentifier<M>,
     pub farm_state: FarmState<M>,
-    pub division_safety_constant: BigUint<M>,
+    // pub division_safety_constant: BigUint<M>,
     pub minimum_farming_epochs: Epoch,
 }
