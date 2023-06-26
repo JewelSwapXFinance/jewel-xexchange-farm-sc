@@ -157,6 +157,7 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
         self.minimum_farming_epochs().get_from_address(farm_address)
     }
 
+    // for read
     #[storage_mapper("farm_token_id")]
     fn farm_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
 
@@ -172,6 +173,7 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[storage_mapper("lpFarmAddress")]
     fn lp_farm_address(&self) -> SingleValueMapper<ManagedAddress>;
 
+    // storages
     #[view(getWrappedFarmTokenId)]
     #[storage_mapper("wrappedFarmTokenId")]
     fn wrapped_farm_token(&self) -> NonFungibleTokenMapper;
@@ -193,4 +195,8 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[view(getFarmAddresses)]
     #[storage_mapper("farm_addresses")]
     fn farm_addresses(&self) -> UnorderedSetMapper<ManagedAddress>;
+
+    #[view(getWrappedLockedTokenId)]
+    #[storage_mapper("wrapped_locked_token_id")]
+    fn wrapped_locked_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
 }

@@ -52,6 +52,8 @@ pub trait JewelXexchangeFarmContract:
 
         let caller = self.blockchain().get_caller();
         self.add_permissions(caller, Permissions::OWNER);
+
+        self.wrapped_locked_token_id().set(&self.get_wrapped_locked_token_id());
     }
 
     #[view(viewBaseContext)]
