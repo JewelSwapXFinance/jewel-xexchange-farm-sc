@@ -10,7 +10,7 @@ use crate::{common::{
     },
     rewards_wrapper::RewardsWrapper,
     structs::{FarmState},
-}, constants::MAX_PERCENTAGE};
+}, constants::*};
 
 #[multiversx_sc::module]
 pub trait JxfConfigModule: // Jewel xExchange Farm Config
@@ -20,19 +20,14 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[only_owner]
     #[payable("EGLD")]
     #[endpoint(registerWrappedFarmToken)]
-    fn register_wrapped_farm_token(
-        &self,
-        token_display_name: ManagedBuffer,
-        token_ticker: ManagedBuffer,
-        num_decimals: usize,
-    ) {
+    fn register_wrapped_farm_token(&self) {
         let payment_amount = self.call_value().egld_value();
         self.wrapped_farm_token().issue_and_set_all_roles(
             EsdtTokenType::Meta,
             payment_amount,
-            token_display_name,
-            token_ticker,
-            num_decimals,
+            ManagedBuffer::from(WRAPPED_FARM_TOKEN_NAME),
+            ManagedBuffer::from(WRAPPED_FARM_TOKEN_TICKER),
+            DEFAULT_NUM_DECIMALS,
             None,
         );
     }
@@ -40,19 +35,28 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[only_owner]
     #[payable("EGLD")]
     #[endpoint(registerUnstakeFarmToken)]
-    fn register_unstake_farm_token(
-        &self,
-        token_display_name: ManagedBuffer,
-        token_ticker: ManagedBuffer,
-        num_decimals: usize,
-    ) {
+    fn register_unstake_farm_token(&self) {
         let payment_amount = self.call_value().egld_value();
         self.unstake_farm_token().issue_and_set_all_roles(
             EsdtTokenType::Meta,
             payment_amount,
-            token_display_name,
-            token_ticker,
-            num_decimals,
+            ManagedBuffer::from(UNSTAKE_FARM_TOKEN_NAME),
+            ManagedBuffer::from(UNSTAKE_FARM_TOKEN_TICKER),
+            DEFAULT_NUM_DECIMALS,
+            None,
+        );
+    }
+
+    #[only_owner]
+    #[payable("EGLD")]
+    #[endpoint(registerJwlmexToken)]
+    fn register_jwlmex_token(&self) {
+        let payment_amount = self.call_value().egld_value();
+        self.jwlmex_token().issue_and_set_all_roles(
+            payment_amount,
+            ManagedBuffer::from(JWLMEX_TOKEN_NAME),
+            ManagedBuffer::from(JWLMEX_TOKEN_TICKER),
+            DEFAULT_NUM_DECIMALS,
             None,
         );
     }
@@ -181,6 +185,10 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[view(getUnstakeFarmTokenId)]
     #[storage_mapper("unstakeFarmTokenId")]
     fn unstake_farm_token(&self) -> NonFungibleTokenMapper;
+
+    #[view(getJwlmexTokenId)]
+    #[storage_mapper("jwlmex_token")]
+    fn jwlmex_token(&self) -> FungibleTokenMapper;
 
     #[view(getExitPenaltyPercent)]
     #[storage_mapper("exitPenaltyPercent")]
