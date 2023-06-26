@@ -9,10 +9,10 @@ pub trait LockedTokenLogicModule:
     utils::UtilsModule
     + permissions_module::PermissionsModule
     + energy_query::EnergyQueryModule
-    + lkmex_transfer::energy_transfer::EnergyTransferModule
-    + legacy_token_decode_module::LegacyTokenDecodeModule
-    + locked_token_wrapper::wrapped_token::WrappedTokenModule
-    + simple_lock::token_attributes::TokenAttributesModule
+    // + lkmex_transfer::energy_transfer::EnergyTransferModule
+    // + legacy_token_decode_module::LegacyTokenDecodeModule
+    // + locked_token_wrapper::wrapped_token::WrappedTokenModule
+    // + simple_lock::token_attributes::TokenAttributesModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule

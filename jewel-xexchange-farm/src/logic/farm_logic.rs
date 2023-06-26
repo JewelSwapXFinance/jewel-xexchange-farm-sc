@@ -10,21 +10,20 @@ use crate::common::{
     structs::{FarmState, UnstakeFarmAttributes, WrappedFarmTokenAttributes},
 };
 use common_structs::PaymentsVec;
-use locked_token_wrapper::wrapped_token;
 
 pub type ClaimRewardsResultType<BigUint> =
     MultiValue2<EsdtTokenPayment<BigUint>, EsdtTokenPayment<BigUint>>;
 
 #[multiversx_sc::module]
 pub trait FarmInteractionsModule:
-    lkmex_transfer::energy_transfer::EnergyTransferModule
-    + legacy_token_decode_module::LegacyTokenDecodeModule
-    + energy_query::EnergyQueryModule
+    energy_query::EnergyQueryModule
     + token_send::TokenSendModule
     + utils::UtilsModule
     + permissions_module::PermissionsModule
-    + wrapped_token::WrappedTokenModule
-    + simple_lock::token_attributes::TokenAttributesModule
+    // + lkmex_transfer::energy_transfer::EnergyTransferModule
+    // + legacy_token_decode_module::LegacyTokenDecodeModule
+    // + wrapped_token::WrappedTokenModule
+    // + simple_lock::token_attributes::TokenAttributesModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
     + crate::interactors::farm_interactor::FarmInteractorModule

@@ -17,10 +17,10 @@ pub trait JewelXexchangeFarmContract:
     utils::UtilsModule
     + permissions_module::PermissionsModule
     + energy_query::EnergyQueryModule
-    + lkmex_transfer::energy_transfer::EnergyTransferModule
-    + legacy_token_decode_module::LegacyTokenDecodeModule
-    + locked_token_wrapper::wrapped_token::WrappedTokenModule
-    + simple_lock::token_attributes::TokenAttributesModule
+    // + lkmex_transfer::energy_transfer::EnergyTransferModule
+    // + legacy_token_decode_module::LegacyTokenDecodeModule
+    // + locked_token_wrapper::wrapped_token::WrappedTokenModule
+    // + simple_lock::token_attributes::TokenAttributesModule
     + token_send::TokenSendModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + jxf_config::JxfConfigModule
