@@ -106,6 +106,10 @@ rev = "8812ab8"
 git = "https://github.com/multiversx/mx-exchange-sc"
 rev = "8812ab8"
 
+[dependencies.energy-update]
+git = "https://github.com/multiversx/mx-exchange-sc"
+rev = "8812ab8"
+
 [dev-dependencies]
 num-bigint = "0.4.2"
 

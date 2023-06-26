@@ -6,8 +6,7 @@ use crate::{common::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_F
 
 #[multiversx_sc::module]
 pub trait LockedTokenLogicModule:
-    crate::interactors::locked_token_interactor::LockedTokenInteractorModule
-    + utils::UtilsModule
+    utils::UtilsModule
     + permissions_module::PermissionsModule
     + energy_query::EnergyQueryModule
     + lkmex_transfer::energy_transfer::EnergyTransferModule
@@ -16,23 +15,25 @@ pub trait LockedTokenLogicModule:
     + simple_lock::token_attributes::TokenAttributesModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
+    + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
+    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
 {
     /// Endpoint that allows the owner to lock tokens in order to get energy for the contract
     /// It can be further extended to receive tokens from multiple whitelisted addresses, or to merge all locked tokens
-    #[payable("*")]
-    #[endpoint(lockEnergyTokens)]
-    fn lock_energy_tokens(&self, lock_epoch: u64) {
-        let payment = self.call_value().single_esdt();
-        let base_token_id = self.get_base_token_id();
-        require!(
-            payment.token_identifier == base_token_id,
-            ERROR_BAD_PAYMENT_TOKENS
-        );
+    // #[payable("*")]
+    // #[endpoint(lockEnergyTokens)]
+    // fn lock_energy_tokens(&self, lock_epoch: u64) {
+    //     let payment = self.call_value().single_esdt();
+    //     let base_token_id = self.get_base_token_id();
+    //     require!(
+    //         payment.token_identifier == base_token_id,
+    //         ERROR_BAD_PAYMENT_TOKENS
+    //     );
 
-        let new_locked_tokens = self.lock_tokens(payment, lock_epoch);
-        self.internal_locked_tokens()
-            .update(|locked_tokens| locked_tokens.push(new_locked_tokens));
-    }
+    //     let new_locked_tokens = self.lock_tokens(payment, lock_epoch);
+    //     self.internal_locked_tokens()
+    //         .update(|locked_tokens| locked_tokens.push(new_locked_tokens));
+    // }
 
     /// Endpoint that can extend the locking period of all the locked tokens to a specific epoch
     /// It can also receive an optional nonce argument, to only extend the lock period of a single token
@@ -52,6 +53,9 @@ pub trait LockedTokenLogicModule:
         }
 
         locked_tokens_mapper.set(new_locked_tokens);
+
+        // update farms energy
+        self.update_farms_energy();
     }
 
     fn do_extend_lock_period(&self, token_payment: EsdtTokenPayment) ->EsdtTokenPayment {
@@ -85,6 +89,9 @@ pub trait LockedTokenLogicModule:
 
         // merge and extend lock to max
         self.merge_and_extend_lock();
+
+        // update farms energy
+        self.update_farms_energy();
     }
 
     fn merge_and_extend_lock(&self) {

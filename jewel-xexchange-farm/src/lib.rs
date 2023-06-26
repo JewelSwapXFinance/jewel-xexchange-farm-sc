@@ -26,6 +26,7 @@ pub trait JewelXexchangeFarmContract:
     + jxf_config::JxfConfigModule
     + interactors::locked_token_interactor::LockedTokenInteractorModule
     + interactors::farm_interactor::FarmInteractorModule
+    + interactors::energy_update_interactor::EnergyUpdateInteractorModule
     + logic::locked_token_logic::LockedTokenLogicModule
     + logic::farm_logic::FarmInteractionsModule
     + logic::fee_collector_logic::FeesCollectorLogicModule
@@ -36,11 +37,13 @@ pub trait JewelXexchangeFarmContract:
         energy_factory_address: ManagedAddress,
         fees_collector_sc_address: ManagedAddress,
         locked_token_wrapper_sc_address: ManagedAddress,
+        energy_update_sc_address: ManagedAddress,
         exit_penalty_percent: u64,
     ) {
         self.require_sc_address(&energy_factory_address);
         self.require_sc_address(&fees_collector_sc_address);
         self.require_sc_address(&locked_token_wrapper_sc_address);
+        self.require_sc_address(&energy_update_sc_address);
 
         self.energy_factory_address()
             .set_if_empty(energy_factory_address);
@@ -48,6 +51,8 @@ pub trait JewelXexchangeFarmContract:
             .set_if_empty(fees_collector_sc_address);
         self.locked_token_wrapper_sc_address()
             .set_if_empty(locked_token_wrapper_sc_address);
+        self.energy_update_sc_address()
+            .set_if_empty(energy_update_sc_address);
         self.set_exit_penalty_percent(exit_penalty_percent);
 
         let caller = self.blockchain().get_caller();

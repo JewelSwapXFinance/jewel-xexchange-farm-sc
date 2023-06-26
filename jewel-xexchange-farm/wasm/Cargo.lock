@@ -150,6 +150,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "energy-update"
+version = "0.0.0"
+source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
+dependencies = [
+ "farm",
+ "multiversx-sc",
+ "multiversx-sc-modules",
+ "weekly-rewards-splitting",
+]
+
+[[package]]
 name = "events"
 version = "0.0.0"
 source = "git+https://github.com/multiversx/mx-exchange-sc?rev=8812ab8#8812ab8cf9643ea32d53ca3d7582940865306c4c"
@@ -392,6 +403,7 @@ dependencies = [
  "config",
  "energy-factory",
  "energy-query",
+ "energy-update",
  "farm",
  "farm-boosted-yields",
  "farm-staking",
