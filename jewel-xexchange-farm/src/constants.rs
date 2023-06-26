@@ -1,5 +1,8 @@
+use common_structs::Epoch;
+
 pub const MAX_PERCENTAGE: u64 = 10_000; // 100.00%
 pub const DEFAULT_NUM_DECIMALS: usize = 18;
+pub const DEFAULT_LOCK_EPOCHS: Epoch = 1440; // 4 years - max lock
 
 pub static WRAPPED_FARM_TOKEN_NAME: &[u8] = b"JewelWrappedFarm";
 pub static WRAPPED_FARM_TOKEN_TICKER: &[u8] = b"JWF";

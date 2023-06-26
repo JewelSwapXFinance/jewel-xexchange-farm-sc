@@ -2,7 +2,7 @@ multiversx_sc::imports!();
 
 use common_structs::PaymentsVec;
 
-use crate::common::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND};
+use crate::{common::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND}, constants::DEFAULT_LOCK_EPOCHS};
 
 #[multiversx_sc::module]
 pub trait LockedTokenLogicModule:
@@ -37,29 +37,25 @@ pub trait LockedTokenLogicModule:
     /// Endpoint that can extend the locking period of all the locked tokens to a specific epoch
     /// It can also receive an optional nonce argument, to only extend the lock period of a single token
     #[endpoint(extendLockPeriod)]
-    fn extend_lock_period(&self, lock_epoch: u64, opt_nonce_to_update: OptionalValue<u64>) {
+    fn extend_lock_period(&self) {
         let locked_tokens_mapper = self.internal_locked_tokens();
         require!(
             !locked_tokens_mapper.is_empty(),
             ERROR_LOCKED_TOKENS_NOT_FOUND
         );
         let initial_locked_tokens = locked_tokens_mapper.get();
-        let nonce_to_update = match opt_nonce_to_update {
-            OptionalValue::Some(nonce_to_update) => nonce_to_update,
-            OptionalValue::None => 0u64,
-        };
 
         let mut new_locked_tokens = ManagedVec::new();
         for locked_token in initial_locked_tokens.iter() {
-            if locked_token.token_nonce == nonce_to_update || nonce_to_update == 0u64 {
-                let new_token = self.lock_tokens(locked_token, lock_epoch);
-                new_locked_tokens.push(new_token);
-            } else {
-                new_locked_tokens.push(locked_token);
-            }
+            let new_token = self.do_extend_lock_period(locked_token);
+            new_locked_tokens.push(new_token);
         }
 
         locked_tokens_mapper.set(new_locked_tokens);
+    }
+
+    fn do_extend_lock_period(&self, token_payment: EsdtTokenPayment) ->EsdtTokenPayment {
+        self.lock_tokens(token_payment, DEFAULT_LOCK_EPOCHS)
     }
 
     #[payable("*")]
@@ -86,6 +82,16 @@ pub trait LockedTokenLogicModule:
         self.jwlmex_supply().update(|v| *v += &new_xmex_amount);
 
         self.locked_xmex_reserve().update(|v| *v += &new_xmex_amount);
+
+        // merge and extend lock to max
+        self.merge_and_extend_lock();
+    }
+
+    fn merge_and_extend_lock(&self) {
+        let old_locked_tokens = self.internal_locked_tokens().get();
+        let merged_locked_token = self.merge_locked_tokens(old_locked_tokens);
+        let new_locked_token = self.do_extend_lock_period(merged_locked_token);
+        self.internal_locked_tokens().set(ManagedVec::from_single_item(new_locked_token));
     }
 
     #[view(getInternalLockedTokens)]

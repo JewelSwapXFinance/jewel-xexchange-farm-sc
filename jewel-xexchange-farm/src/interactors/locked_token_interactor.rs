@@ -57,10 +57,6 @@ pub trait LockedTokenInteractorModule:
 
     #[view(getLockOptions)]
     fn get_lock_options(&self) -> AllLockOptions {
-        // let energy_factory_address = self.energy_factory_address().get();
-        // self.energy_factory_proxy(energy_factory_address)
-        //     .get_lock_options()
-        //     .execute_on_dest_context();
         self.read_raw_storage_from_energy_factory(ManagedBuffer::new_from_bytes(b"lockOptions"))
     }
 
