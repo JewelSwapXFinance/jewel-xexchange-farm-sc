@@ -39,3 +39,7 @@ upgrade() {
 getWrappedLockedTokenId() {
     mxpy --verbose contract query ${ADDRESS} --proxy=${PROXY} --function="getWrappedLockedTokenId"
 }
+
+getLockOptions() {
+    mxpy --verbose contract query ${ADDRESS} --proxy=${PROXY} --function="getLockOptions"
+}

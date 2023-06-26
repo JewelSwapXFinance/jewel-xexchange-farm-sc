@@ -1,7 +1,7 @@
 multiversx_sc::imports!();
 
 use common_structs::{Epoch, PaymentsVec};
-use energy_factory::{token_merging::ProxyTrait as _, ProxyTrait as _};
+use energy_factory::{token_merging::ProxyTrait as _, ProxyTrait as _, lock_options::AllLockOptions};
 use locked_token_wrapper::{wrapped_token::ProxyTrait as _};
 
 #[multiversx_sc::module]
@@ -37,13 +37,13 @@ pub trait LockedTokenInteractorModule:
             .execute_on_dest_context()
     }
 
-    fn unwrap_locked_token(&self, payment: EsdtTokenPayment<Self::Api>) -> EsdtTokenPayment {
-        let sc_address = self.locked_token_wrapper_sc_address().get();
-        self.locked_token_wrapper_proxy(sc_address)
-            .unwrap_locked_token_endpoint()
-            .with_esdt_transfer(payment)
-            .execute_on_dest_context()
-    }
+    // fn unwrap_locked_token(&self, payment: EsdtTokenPayment<Self::Api>) -> EsdtTokenPayment {
+    //     let sc_address = self.locked_token_wrapper_sc_address().get();
+    //     self.locked_token_wrapper_proxy(sc_address)
+    //         .unwrap_locked_token_endpoint()
+    //         .with_esdt_transfer(payment)
+    //         .execute_on_dest_context()
+    // }
 
     // for read
     fn get_wrapped_locked_token_id(&self) -> TokenIdentifier {
@@ -53,6 +53,15 @@ pub trait LockedTokenInteractorModule:
             .execute_on_dest_context();
         self.require_valid_token_id(&wrapped_locked_token_id);
         wrapped_locked_token_id
+    }
+
+    #[view(getLockOptions)]
+    fn get_lock_options(&self) -> AllLockOptions {
+        // let energy_factory_address = self.energy_factory_address().get();
+        // self.energy_factory_proxy(energy_factory_address)
+        //     .get_lock_options()
+        //     .execute_on_dest_context();
+        self.read_raw_storage_from_energy_factory(ManagedBuffer::new_from_bytes(b"lockOptions"))
     }
 
     //
