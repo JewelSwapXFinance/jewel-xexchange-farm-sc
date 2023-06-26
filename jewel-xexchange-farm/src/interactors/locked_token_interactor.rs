@@ -37,6 +37,14 @@ pub trait LockedTokenInteractorModule:
             .execute_on_dest_context()
     }
 
+    fn unwrap_locked_token(&self, payment: EsdtTokenPayment<Self::Api>) -> EsdtTokenPayment {
+        let sc_address = self.locked_token_wrapper_sc_address().get();
+        self.locked_token_wrapper_proxy(sc_address)
+            .unwrap_locked_token_endpoint()
+            .with_esdt_transfer(payment)
+            .execute_on_dest_context()
+    }
+
     // for read
     fn get_wrapped_locked_token_id(&self) -> TokenIdentifier {
         let sc_address = self.locked_token_wrapper_sc_address().get();

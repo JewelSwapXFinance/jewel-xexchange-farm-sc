@@ -15,10 +15,10 @@ pub trait LockedTokenLogicModule:
     + locked_token_wrapper::wrapped_token::WrappedTokenModule
     + simple_lock::token_attributes::TokenAttributesModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
+    + crate::jxf_config::JxfConfigModule
 {
     /// Endpoint that allows the owner to lock tokens in order to get energy for the contract
     /// It can be further extended to receive tokens from multiple whitelisted addresses, or to merge all locked tokens
-    #[only_owner]
     #[payable("*")]
     #[endpoint(lockEnergyTokens)]
     fn lock_energy_tokens(&self, lock_epoch: u64) {
@@ -36,7 +36,6 @@ pub trait LockedTokenLogicModule:
 
     /// Endpoint that can extend the locking period of all the locked tokens to a specific epoch
     /// It can also receive an optional nonce argument, to only extend the lock period of a single token
-    #[only_owner]
     #[endpoint(extendLockPeriod)]
     fn extend_lock_period(&self, lock_epoch: u64, opt_nonce_to_update: OptionalValue<u64>) {
         let locked_tokens_mapper = self.internal_locked_tokens();
@@ -61,6 +60,32 @@ pub trait LockedTokenLogicModule:
         }
 
         locked_tokens_mapper.set(new_locked_tokens);
+    }
+
+    #[payable("*")]
+    #[endpoint(mintJwlmexToken)]
+    fn mint_jwlmex_token(&self) {
+        let payments = self.call_value().all_esdt_transfers();
+        let wrapped_locked_token_id = self.get_wrapped_locked_token_id();
+        let mut locked_token_payments = ManagedVec::new();
+        let mut new_xmex_amount = BigUint::zero();
+        for payment in payments.iter() {
+            require!(
+                payment.token_identifier == wrapped_locked_token_id,
+                ERROR_BAD_PAYMENT_TOKENS
+            );
+    
+            let locked_token_payment = self.unwrap_locked_token(payment);
+            new_xmex_amount += &locked_token_payment.amount;
+            locked_token_payments.push(locked_token_payment);
+        }
+        
+        self.jwlmex_token().mint_and_send(&self.blockchain().get_caller(), &new_xmex_amount);
+        self.jwlmex_supply().update(|v| *v += &new_xmex_amount);
+
+        self.internal_locked_tokens()
+            .update(|locked_tokens| locked_tokens.push(locked_token_payments));
+        self.locked_xmex_reserve().update(|v| *v += &new_xmex_amount);
     }
 
     #[view(getInternalLockedTokens)]

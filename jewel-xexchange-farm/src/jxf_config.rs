@@ -204,7 +204,16 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[storage_mapper("farm_addresses")]
     fn farm_addresses(&self) -> UnorderedSetMapper<ManagedAddress>;
 
+    //
     #[view(getWrappedLockedTokenId)]
     #[storage_mapper("wrapped_locked_token_id")]
     fn wrapped_locked_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
+
+    #[view(getLockedXmexReserve)]
+    #[storage_mapper("locked_xmex_reserve")]
+    fn locked_xmex_reserve(&self) -> SingleValueMapper<BigUint>;
+
+    #[view(getJwlmexSupply)]
+    #[storage_mapper("jwlmex_supply")]
+    fn jwlmex_supply(&self) -> SingleValueMapper<BigUint>;
 }
