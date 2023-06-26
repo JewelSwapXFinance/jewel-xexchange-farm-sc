@@ -276,4 +276,60 @@ pub trait FarmInteractionsModule:
 
         (new_farm_token, user_rewards).into()
     }
+
+    fn apply_fee(&self, payment: &mut EsdtTokenPayment) {
+        // let penalty_percent = self.exit_penalty_percent().get();
+        // let calculated_fee = &payment.amount * penalty_percent / MAX_PERCENTAGE;
+
+        // let exit_fees_mapper = self.user_exit_fees();
+        // if exit_fees_mapper.is_empty() {
+        //     let new_fee = EsdtTokenPayment::new(
+        //         payment.token_identifier.clone(),
+        //         payment.token_nonce,
+        //         calculated_fee.clone(),
+        //     );
+        //     let locked_token_id = self.get_locked_token_id();
+        //     let mut fees = RewardsWrapper::new(locked_token_id);
+        //     fees.add_tokens(new_fee);
+        //     exit_fees_mapper.set(fees);
+        // } else {
+        //     exit_fees_mapper.update(|fees| {
+        //         let new_fee = EsdtTokenPayment::new(
+        //             payment.token_identifier.clone(),
+        //             payment.token_nonce,
+        //             calculated_fee.clone(),
+        //         );
+        //         fees.add_tokens(new_fee);
+        //     });
+        // }
+        // payment.amount -= calculated_fee;
+    }
+
+    fn compute_user_rewards_payment(
+        &self,
+        farm_state_mapper: &mut SingleValueMapper<FarmState<Self::Api>>,
+        payment: &EsdtTokenPayment,
+        division_safety_constant: &BigUint,
+    ) -> EsdtTokenPayment {
+        let farm_state = farm_state_mapper.get();
+        let locked_token_id = self.get_locked_token_id();
+        if payment.amount == 0u64 {
+            return EsdtTokenPayment::new(
+                locked_token_id,
+                farm_state.reward_token_nonce,
+                BigUint::zero(),
+            );
+        }
+        let token_attributes: WrappedFarmTokenAttributes<Self::Api> =
+            self.get_token_attributes(&payment.token_identifier, payment.token_nonce);
+        let token_rps = token_attributes.token_rps;
+        let reward = if farm_state.farm_rps > token_rps {
+            let rps_diff = &farm_state.farm_rps - &token_rps;
+            &payment.amount * &rps_diff / division_safety_constant
+        } else {
+            BigUint::zero()
+        };
+
+        EsdtTokenPayment::new(locked_token_id, farm_state.reward_token_nonce, reward)
+    }
 }

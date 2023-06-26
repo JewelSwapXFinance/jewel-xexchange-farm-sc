@@ -38,7 +38,6 @@ pub trait JewelXexchangeFarmContract:
         fees_collector_sc_address: ManagedAddress,
         locked_token_wrapper_sc_address: ManagedAddress,
         energy_update_sc_address: ManagedAddress,
-        exit_penalty_percent: u64,
     ) {
         self.require_sc_address(&energy_factory_address);
         self.require_sc_address(&fees_collector_sc_address);
@@ -53,7 +52,6 @@ pub trait JewelXexchangeFarmContract:
             .set_if_empty(locked_token_wrapper_sc_address);
         self.energy_update_sc_address()
             .set_if_empty(energy_update_sc_address);
-        self.set_exit_penalty_percent(exit_penalty_percent);
 
         let caller = self.blockchain().get_caller();
         self.add_permissions(caller, Permissions::OWNER);

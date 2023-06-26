@@ -6,9 +6,8 @@ use common_structs::Epoch;
 use crate::{common::{
     errors::{
         ERROR_DIVISION_CONSTANT_VALUE, ERROR_FARM_ALREADY_DEFINED, ERROR_FARM_DOES_NOT_EXIST,
-        ERROR_FARM_HAS_FUNDS, ERROR_PERCENTAGE_VALUE,
+        ERROR_FARM_HAS_FUNDS,
     },
-    rewards_wrapper::RewardsWrapper,
     structs::{FarmState},
 }, constants::*};
 
@@ -61,20 +60,39 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
         );
     }
 
-    #[only_owner]
-    #[endpoint(setExitPenaltyPercent)]
-    fn set_exit_penalty_percent(&self, exit_penalty_percent: u64) {
+    #[endpoint(setFeeDistribution)]
+    fn set_fee_distribution(
+        &self,
+        items: MultiValueEncoded<MultiValue2<ManagedAddress, u64>>
+    ) {
+        self.require_caller_has_owner_or_admin_permissions();
+
         require!(
-            exit_penalty_percent <= MAX_PERCENTAGE,
-            ERROR_PERCENTAGE_VALUE
+            items.len() == FEE_COLLECTOR_COUNT,
+            "Number of fee collectors must be {}",
+            FEE_COLLECTOR_COUNT
         );
-        self.exit_penalty_percent().set(exit_penalty_percent);
+
+        let mut percent_sum: u64 = 0;
+        let mut fee_collector_id = 0;
+        for (address, fee_percent) in items.into_iter().map(|v| v.into_tuple()) {
+            self.fee_percent(fee_collector_id).set(fee_percent);
+            self.fee_collector(fee_collector_id).set(&address);
+            percent_sum += fee_percent;
+
+            fee_collector_id += 1;
+        }
+        require!(
+            percent_sum <= MAX_PERCENTAGE,
+            "Sum of fee percents cannot exceed 100%"
+        );
     }
 
     /// Endpoint that allows the owner or a trustworthy admin address to add a new farm
     #[endpoint(addFarms)]
     fn add_farms(&self, farms: MultiValueEncoded<ManagedAddress>) {
-        self.require_caller_has_owner_permissions();
+        self.require_caller_has_owner_or_admin_permissions();
+
         for farm_addr in farms {
             let farm_state_mapper = self.farm_state(&farm_addr);
             require!(farm_state_mapper.is_empty(), ERROR_FARM_ALREADY_DEFINED);
@@ -97,7 +115,8 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     /// It can be updated to have a more enforcing approach, by properly sending the funds back to the users, before removing the farm
     #[endpoint(removeFarms)]
     fn remove_farms(&self, farms: MultiValueEncoded<ManagedAddress>) {
-        self.require_caller_has_owner_permissions();
+        self.require_caller_has_owner_or_admin_permissions();
+
         for farm in farms {
             let farm_state_mapper = self.farm_state(&farm);
             require!(!farm_state_mapper.is_empty(), ERROR_FARM_DOES_NOT_EXIST);
@@ -190,13 +209,16 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[storage_mapper("jwlmex_token")]
     fn jwlmex_token(&self) -> FungibleTokenMapper;
 
-    #[view(getExitPenaltyPercent)]
-    #[storage_mapper("exitPenaltyPercent")]
-    fn exit_penalty_percent(&self) -> SingleValueMapper<u64>;
+    //
+    #[view(getFeePercents)]
+    #[storage_mapper("fee_percent")]
+    fn fee_percent(&self, id: usize) -> SingleValueMapper<u64>;
 
-    #[storage_mapper("userExitFees")]
-    fn user_exit_fees(&self) -> SingleValueMapper<RewardsWrapper<Self::Api>>;
+    #[view(getFeeCollectors)]
+    #[storage_mapper("fee_collector")]
+    fn fee_collector(&self, id: usize) -> SingleValueMapper<ManagedAddress>;
 
+    //
     #[storage_mapper("farmState")]
     fn farm_state(&self, farm_address: &ManagedAddress) -> SingleValueMapper<FarmState<Self::Api>>;
 

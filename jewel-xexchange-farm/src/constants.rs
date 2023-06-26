@@ -10,3 +10,5 @@ pub static UNSTAKE_FARM_TOKEN_NAME: &[u8] = b"JewelUnstakeFarm";
 pub static UNSTAKE_FARM_TOKEN_TICKER: &[u8] = b"JUF";
 pub static JWLMEX_TOKEN_NAME: &[u8] = b"JewelMEX";
 pub static JWLMEX_TOKEN_TICKER: &[u8] = b"JWLMEX";
+
+pub const FEE_COLLECTOR_COUNT: usize = 2;
