@@ -14,6 +14,9 @@ FEE_COLLECTOR_ADDRESS_HEX="0x$(mxpy wallet bech32 --decode ${FEE_COLLECTOR_ADDRE
 LOCKED_TOKEN_WRAPPER_ADDRESS="erd1qqqqqqqqqqqqqpgq9ej9vcnr38l69rgkc735kgv0qlu2ptrsd8ssu9rwtu"
 LOCKED_TOKEN_WRAPPER_ADDRESS_HEX="0x$(mxpy wallet bech32 --decode ${LOCKED_TOKEN_WRAPPER_ADDRESS})"
 
+ENERGY_UPDATE_ADDRESS="erd1qqqqqqqqqqqqqpgqqns0u3hw0e3j0km9h77emuear4xq7k7fd8ss0cwgja"
+ENERGY_UPDATE_ADDRESS_HEX="0x$(mxpy wallet bech32 --decode ${ENERGY_UPDATE_ADDRESS})"
+
 EXIT_PENALTY_PERCENT=10000
 
 ######################################################################
@@ -22,7 +25,7 @@ deploy() {
     --outfile="deploy-devnet.interaction.json" \
     --gas-limit=${DEPLOY_GAS_LIMIT} \
     --metadata-payable-by-sc \
-    --arguments ${ENERGY_FACTORY_ADDRESS_HEX} ${FEE_COLLECTOR_ADDRESS_HEX} ${LOCKED_TOKEN_WRAPPER_ADDRESS_HEX} ${EXIT_PENALTY_PERCENT}
+    --arguments ${ENERGY_FACTORY_ADDRESS_HEX} ${FEE_COLLECTOR_ADDRESS_HEX} ${LOCKED_TOKEN_WRAPPER_ADDRESS_HEX} ${ENERGY_UPDATE_ADDRESS_HEX} ${EXIT_PENALTY_PERCENT}
 
     ADDRESS=$(mxpy data parse --file="deploy-devnet.interaction.json" --expression="data['contractAddress']")
     mxpy data store --key=address-devnet --value=${ADDRESS}
@@ -33,7 +36,7 @@ upgrade() {
     --outfile="upgrade.json" \
     --gas-limit=${DEPLOY_GAS_LIMIT} \
     --metadata-payable-by-sc \
-    --arguments ${ENERGY_FACTORY_ADDRESS_HEX} ${FEE_COLLECTOR_ADDRESS_HEX} ${LOCKED_TOKEN_WRAPPER_ADDRESS_HEX} ${EXIT_PENALTY_PERCENT}
+    --arguments ${ENERGY_FACTORY_ADDRESS_HEX} ${FEE_COLLECTOR_ADDRESS_HEX} ${LOCKED_TOKEN_WRAPPER_ADDRESS_HEX} ${ENERGY_UPDATE_ADDRESS_HEX} ${EXIT_PENALTY_PERCENT}
 }
 
 getWrappedLockedTokenId() {
