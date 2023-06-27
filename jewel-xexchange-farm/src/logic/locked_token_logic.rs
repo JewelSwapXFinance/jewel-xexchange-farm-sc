@@ -9,10 +9,6 @@ pub trait LockedTokenLogicModule:
     utils::UtilsModule
     + permissions_module::PermissionsModule
     + energy_query::EnergyQueryModule
-    // + lkmex_transfer::energy_transfer::EnergyTransferModule
-    // + legacy_token_decode_module::LegacyTokenDecodeModule
-    // + locked_token_wrapper::wrapped_token::WrappedTokenModule
-    // + simple_lock::token_attributes::TokenAttributesModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
@@ -92,6 +88,22 @@ pub trait LockedTokenLogicModule:
 
         // update farms energy
         self.update_farms_energy();
+    }
+
+    fn do_mint_jwlmex_token(&self, locked_token_payment: EsdtTokenPayment) -> EsdtTokenPayment {
+        let mint_amount = locked_token_payment.amount.clone();
+        self.internal_locked_tokens()
+            .update(|locked_tokens| locked_tokens.push(locked_token_payment));
+        self.locked_xmex_reserve().update(|v| *v += &mint_amount);
+        
+        self.jwlmex_token().mint(mint_amount.clone());
+        self.jwlmex_supply().update(|v| *v += &mint_amount);
+
+        EsdtTokenPayment::new(
+            self.jwlmex_token().get_token_id(),
+            0,
+            mint_amount
+        )
     }
 
     fn merge_and_extend_lock(&self) {

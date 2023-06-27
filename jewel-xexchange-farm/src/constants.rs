@@ -12,3 +12,5 @@ pub static JWLMEX_TOKEN_NAME: &[u8] = b"JewelMEX";
 pub static JWLMEX_TOKEN_TICKER: &[u8] = b"JWLMEX";
 
 pub const FEE_COLLECTOR_COUNT: usize = 2;
+pub const FEE_TREASURY_ID: usize = 0;
+pub const FEE_XMEX_STAKER_ID: usize = 1;

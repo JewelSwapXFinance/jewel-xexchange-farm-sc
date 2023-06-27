@@ -1,6 +1,6 @@
 multiversx_sc::imports!();
 
-use crate::common::{
+use crate::{common::{
     errors::{
         ERROR_BAD_PAYMENT_TOKENS,
         ERROR_EXTERNAL_CONTRACT_OUTPUT,
@@ -8,7 +8,7 @@ use crate::common::{
         ERROR_UNBOND_TOO_SOON,
     },
     structs::{FarmState, UnstakeFarmAttributes, WrappedFarmTokenAttributes},
-};
+}, constants::*};
 use common_structs::PaymentsVec;
 
 pub type ClaimRewardsResultType<BigUint> =
@@ -20,14 +20,12 @@ pub trait FarmInteractionsModule:
     + token_send::TokenSendModule
     + utils::UtilsModule
     + permissions_module::PermissionsModule
-    // + lkmex_transfer::energy_transfer::EnergyTransferModule
-    // + legacy_token_decode_module::LegacyTokenDecodeModule
-    // + wrapped_token::WrappedTokenModule
-    // + simple_lock::token_attributes::TokenAttributesModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
     + crate::interactors::farm_interactor::FarmInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
+    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
+    + crate::logic::locked_token_logic::LockedTokenLogicModule
 {
     #[payable("*")]
     #[endpoint(enterFarm)]
@@ -267,42 +265,41 @@ pub trait FarmInteractionsModule:
                 &payment.amount,
             );
         }
-        let user_rewards = self.compute_user_rewards_payment(
+        let total_rewards = self.compute_user_rewards_payment(
             farm_state_mapper,
             payment,
             &division_safety_constant,
         );
-        farm_state_mapper.update(|config| config.reward_reserve -= &user_rewards.amount);
+        farm_state_mapper.update(|config| config.reward_reserve -= &total_rewards.amount);
+
+        // apply fee
+        let user_rewards = self.apply_fee(total_rewards);
 
         (new_farm_token, user_rewards).into()
     }
 
-    fn apply_fee(&self, payment: &mut EsdtTokenPayment) {
-        // let penalty_percent = self.exit_penalty_percent().get();
-        // let calculated_fee = &payment.amount * penalty_percent / MAX_PERCENTAGE;
+    fn apply_fee(&self, payment: EsdtTokenPayment) -> EsdtTokenPayment {
+        let treasury_fee_percent = self.fee_percent(FEE_TREASURY_ID).get();
+        let xmex_staker_fee_percent = self.fee_percent(FEE_XMEX_STAKER_ID).get();
+        let total_fee = &payment.amount * (treasury_fee_percent + xmex_staker_fee_percent) / MAX_PERCENTAGE;
 
-        // let exit_fees_mapper = self.user_exit_fees();
-        // if exit_fees_mapper.is_empty() {
-        //     let new_fee = EsdtTokenPayment::new(
-        //         payment.token_identifier.clone(),
-        //         payment.token_nonce,
-        //         calculated_fee.clone(),
-        //     );
-        //     let locked_token_id = self.get_locked_token_id();
-        //     let mut fees = RewardsWrapper::new(locked_token_id);
-        //     fees.add_tokens(new_fee);
-        //     exit_fees_mapper.set(fees);
-        // } else {
-        //     exit_fees_mapper.update(|fees| {
-        //         let new_fee = EsdtTokenPayment::new(
-        //             payment.token_identifier.clone(),
-        //             payment.token_nonce,
-        //             calculated_fee.clone(),
-        //         );
-        //         fees.add_tokens(new_fee);
-        //     });
-        // }
-        // payment.amount -= calculated_fee;
+        let minted_token = self.do_mint_jwlmex_token(
+            EsdtTokenPayment::new(
+                payment.token_identifier.clone(),
+                payment.token_nonce.clone(),
+                total_fee.clone(),
+            )
+        );
+        self.send_payment_non_zero(
+            &self.fee_collector(FEE_TREASURY_ID).get(),
+            &minted_token
+        );
+        
+        EsdtTokenPayment::new(
+            payment.token_identifier,
+            payment.token_nonce,
+            &payment.amount - &total_fee,
+        )
     }
 
     fn compute_user_rewards_payment(
