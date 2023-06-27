@@ -60,6 +60,20 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
         );
     }
 
+    #[only_owner]
+    #[payable("EGLD")]
+    #[endpoint(registerSjwlmexToken)]
+    fn register_sjwlmex_token(&self) {
+        let payment_amount = self.call_value().egld_value();
+        self.sjwlmex_token().issue_and_set_all_roles(
+            payment_amount,
+            ManagedBuffer::from(SJWLMEX_TOKEN_NAME),
+            ManagedBuffer::from(SJWLMEX_TOKEN_TICKER),
+            DEFAULT_NUM_DECIMALS,
+            None,
+        );
+    }
+
     #[endpoint(setFeeDistribution)]
     fn set_fee_distribution(
         &self,
@@ -209,6 +223,10 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[storage_mapper("jwlmex_token")]
     fn jwlmex_token(&self) -> FungibleTokenMapper;
 
+    #[view(getSjwlmexTokenId)]
+    #[storage_mapper("sjwlmex_token")]
+    fn sjwlmex_token(&self) -> FungibleTokenMapper;
+
     //
     #[view(getFeePercents)]
     #[storage_mapper("fee_percent")]
@@ -233,4 +251,13 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[view(getJwlmexSupply)]
     #[storage_mapper("jwlmex_supply")]
     fn jwlmex_supply(&self) -> SingleValueMapper<BigUint>;
+
+    //
+    #[view(getJwlmexPoolReserve)]
+    #[storage_mapper("jwlmex_pool_reserve")]
+    fn jwlmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
+
+    #[view(getSjwlmexPoolReserve)]
+    #[storage_mapper("sjwlmex_pool_reserve")]
+    fn sjwlmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
 }

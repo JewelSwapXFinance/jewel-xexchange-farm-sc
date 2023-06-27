@@ -280,7 +280,7 @@ pub trait FarmInteractionsModule:
 
     fn apply_fee(&self, payment: EsdtTokenPayment) -> EsdtTokenPayment {
         let treasury_fee_percent = self.fee_percent(FEE_TREASURY_ID).get();
-        let xmex_staker_fee_percent = self.fee_percent(FEE_XMEX_STAKER_ID).get();
+        let xmex_staker_fee_percent = self.fee_percent(FEE_SJWLXMEX_ID).get();
         let total_fee = &payment.amount * (treasury_fee_percent + xmex_staker_fee_percent) / MAX_PERCENTAGE;
 
         let minted_token = self.do_mint_jwlmex_token(
@@ -290,10 +290,18 @@ pub trait FarmInteractionsModule:
                 total_fee.clone(),
             )
         );
-        self.send_payment_non_zero(
+
+        let treasury_fee = &minted_token.amount * treasury_fee_percent / (treasury_fee_percent + xmex_staker_fee_percent);
+        let xmex_staker_fee = &minted_token.amount - &treasury_fee;
+        // treasury
+        self.send_tokens_non_zero(
             &self.fee_collector(FEE_TREASURY_ID).get(),
-            &minted_token
+            &minted_token.token_identifier,
+            minted_token.token_nonce,
+            &treasury_fee,
         );
+        // JWLXMEX/SJWLMEX staker pool
+        self.jwlmex_pool_reserve().update(|v| *v += &xmex_staker_fee);
         
         EsdtTokenPayment::new(
             payment.token_identifier,

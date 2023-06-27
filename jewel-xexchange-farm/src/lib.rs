@@ -30,6 +30,7 @@ pub trait JewelXexchangeFarmContract:
     + logic::locked_token_logic::LockedTokenLogicModule
     + logic::farm_logic::FarmInteractionsModule
     + logic::fee_collector_logic::FeesCollectorLogicModule
+    + logic::stake_logic::StakeLogicModule
 {
     #[init]
     fn init(
