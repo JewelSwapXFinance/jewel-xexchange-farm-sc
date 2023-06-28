@@ -51,7 +51,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         getSjwlmexPoolReserve
         getLockOptions
         extendLockPeriod
-        mintJwlmexToken
+        mintJwlmex
         getInternalLockedTokens
         enterFarm
         claimUserRewards

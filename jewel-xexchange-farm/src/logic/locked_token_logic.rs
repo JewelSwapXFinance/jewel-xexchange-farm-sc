@@ -59,8 +59,8 @@ pub trait LockedTokenLogicModule:
     }
 
     #[payable("*")]
-    #[endpoint(mintJwlmexToken)]
-    fn mint_jwlmex_token(&self) {
+    #[endpoint(mintJwlmex)]
+    fn mint_jwlmex(&self) {
         let payments = self.call_value().all_esdt_transfers();
         let wrapped_locked_token_id = self.get_wrapped_locked_token_id();
 
@@ -90,7 +90,7 @@ pub trait LockedTokenLogicModule:
         self.update_farms_energy();
     }
 
-    fn do_mint_jwlmex_token(&self, locked_token_payment: EsdtTokenPayment) -> EsdtTokenPayment {
+    fn do_mint_jwlmex(&self, locked_token_payment: EsdtTokenPayment) -> EsdtTokenPayment {
         let mint_amount = locked_token_payment.amount.clone();
         self.internal_locked_tokens()
             .update(|locked_tokens| locked_tokens.push(locked_token_payment));
