@@ -1,8 +1,6 @@
 multiversx_sc::imports!();
 
-use common_structs::PaymentsVec;
-
-use crate::{common::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND}, constants::DEFAULT_LOCK_EPOCHS};
+use crate::common::errors::{ERROR_BAD_PAYMENT_TOKENS};
 
 #[multiversx_sc::module]
 pub trait StakeLogicModule:
