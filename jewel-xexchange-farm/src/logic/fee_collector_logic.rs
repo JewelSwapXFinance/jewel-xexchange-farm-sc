@@ -1,55 +1,44 @@
 multiversx_sc::imports!();
 
 use common_structs::PaymentsVec;
-// use locked_token_wrapper::wrapped_token;
 
-use crate::common::{rewards_wrapper::RewardsWrapper, unique_payments::UniquePayments};
+use crate::constants::FEE_TREASURY_ID;
 
 #[multiversx_sc::module]
 pub trait FeesCollectorLogicModule:
     utils::UtilsModule
+    + token_send::TokenSendModule
     + permissions_module::PermissionsModule
     + energy_query::EnergyQueryModule
-    // + lkmex_transfer::energy_transfer::EnergyTransferModule
-    // + legacy_token_decode_module::LegacyTokenDecodeModule
-    // + wrapped_token::WrappedTokenModule
-    // + simple_lock::token_attributes::TokenAttributesModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
+    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
+    + crate::logic::locked_token_logic::LockedTokenLogicModule
 {
     #[endpoint(claimFeesCollectorRewards)]
-    fn claim_fees_collector_rewards(&self) {
+    fn claim_fees_collector_rewards(&self) -> ManagedVec<EsdtTokenPayment> {
         let mut rewards = self.call_fees_collector_claim();
         let rewards_len = rewards.len();
         if rewards_len == 0 {
-            return;
+            return rewards;
         }
 
-        // tokens from the fees collector are kept by the contract
-        let collected_fees_mapper = self.collected_fees();
-        let mut new_collected_fees = if collected_fees_mapper.is_empty() {
-            let locked_token_id = self.get_locked_token_id();
-            RewardsWrapper::new(locked_token_id)
-        } else {
-            collected_fees_mapper.get()
-        };
-
+        let locked_token_id = self.get_locked_token_id();
         // locked token rewards, if any, are always in the last position
         let last_payment = rewards.get(rewards_len - 1);
-        if &last_payment.token_identifier == new_collected_fees.get_locked_token_id() {
-            let mut fees_payments = new_collected_fees.locked_tokens.into_payments();
-            fees_payments.push(last_payment);
-            let new_locked_fee = self.merge_locked_tokens(fees_payments);
-            new_collected_fees.locked_tokens = UniquePayments::new();
-            new_collected_fees.add_tokens(new_locked_fee);
+        if last_payment.token_identifier == locked_token_id {
+            let jwlmex_payment = self.do_mint_jwlmex(last_payment);
             rewards.remove(rewards_len - 1);
+            rewards.push(jwlmex_payment);
         }
 
-        for rew in &rewards {
-            new_collected_fees.add_tokens(rew);
-        }
-        collected_fees_mapper.set(new_collected_fees);
+        self.send_multiple_tokens_if_not_zero(
+            &self.fee_collector(FEE_TREASURY_ID).get(),
+            &rewards
+        );
+
+        rewards
     }
 
     fn call_fees_collector_claim(&self) -> PaymentsVec<Self::Api> {
@@ -64,7 +53,4 @@ pub trait FeesCollectorLogicModule:
 
     #[storage_mapper("feesCollectorScAddress")]
     fn fees_collector_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
-
-    #[storage_mapper("collectedFees")]
-    fn collected_fees(&self) -> SingleValueMapper<RewardsWrapper<Self::Api>>;
 }
