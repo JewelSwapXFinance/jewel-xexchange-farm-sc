@@ -1,0 +1,97 @@
+use pair::{AddLiquidityResultType, RemoveLiquidityResultType};
+
+multiversx_sc::imports!();
+
+pub const MIN_AMOUNT_OUT: u32 = 1;
+
+pub struct PairAddLiqResult<M: ManagedTypeApi> {
+    pub lp_tokens: EsdtTokenPayment<M>,
+    pub first_tokens_remaining: EsdtTokenPayment<M>,
+    pub second_tokens_remaining: EsdtTokenPayment<M>,
+}
+
+pub struct PairRemoveLiqResult<M: ManagedTypeApi> {
+    pub first_tokens: EsdtTokenPayment<M>,
+    pub second_tokens: EsdtTokenPayment<M>,
+}
+
+pub type PairTokenPayments<M> = PairRemoveLiqResult<M>;
+
+#[multiversx_sc::module]
+pub trait PairInteractorModule
+{
+    fn call_pair_swap(
+        &self,
+        pair_address: &ManagedAddress,
+        token_in: &TokenIdentifier,
+        amount_in: &BigUint,
+        token_out: &TokenIdentifier,
+    ) -> EsdtTokenPayment {
+        if *amount_in == 0 {
+            return EsdtTokenPayment::new(token_out.clone(), 0, BigUint::zero());
+        }
+
+        self.pair_proxy(pair_address.clone())
+            .swap_tokens_fixed_input(token_out.clone(), MIN_AMOUNT_OUT)
+            .with_esdt_transfer(EsdtTokenPayment::new(token_in.clone(), 0, amount_in.clone()))
+            .execute_on_dest_context()
+    }
+
+    fn call_pair_add_liquidity(
+        &self,
+        pair_address: ManagedAddress,
+        first_payment: EsdtTokenPayment,
+        second_payment: EsdtTokenPayment,
+    ) -> PairAddLiqResult<Self::Api> {
+        let first_token_full_amount = first_payment.amount.clone();
+        let second_token_full_amount = second_payment.amount.clone();
+        let raw_results: AddLiquidityResultType<Self::Api> = self
+            .pair_proxy(pair_address)
+            .add_liquidity(MIN_AMOUNT_OUT, MIN_AMOUNT_OUT)
+            .with_esdt_transfer(first_payment)
+            .with_esdt_transfer(second_payment)
+            .execute_on_dest_context();
+
+        let (lp_tokens, first_tokens_used, second_tokens_used) = raw_results.into_tuple();
+        let first_tokens_remaining_amount = first_token_full_amount - first_tokens_used.amount;
+        let second_tokens_remaining_amount = second_token_full_amount - second_tokens_used.amount;
+
+        let first_tokens_remaining = EsdtTokenPayment::new(
+            first_tokens_used.token_identifier,
+            0,
+            first_tokens_remaining_amount,
+        );
+        let second_tokens_remaining = EsdtTokenPayment::new(
+            second_tokens_used.token_identifier,
+            0,
+            second_tokens_remaining_amount,
+        );
+
+        PairAddLiqResult {
+            lp_tokens,
+            first_tokens_remaining,
+            second_tokens_remaining,
+        }
+    }
+
+    fn call_pair_remove_liquidity(
+        &self,
+        pair_address: ManagedAddress,
+        lp_payment: EsdtTokenPayment,
+    ) -> PairRemoveLiqResult<Self::Api> {
+        let raw_results: RemoveLiquidityResultType<Self::Api> = self
+            .pair_proxy(pair_address)
+            .remove_liquidity(MIN_AMOUNT_OUT, MIN_AMOUNT_OUT)
+            .with_esdt_transfer(lp_payment)
+            .execute_on_dest_context();
+        let (first_tokens, second_tokens) = raw_results.into_tuple();
+
+        PairRemoveLiqResult {
+            first_tokens,
+            second_tokens,
+        }
+    }
+
+    #[proxy]
+    fn pair_proxy(&self, sc_address: ManagedAddress) -> pair::Proxy<Self::Api>;
+}

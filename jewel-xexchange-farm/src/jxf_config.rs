@@ -104,25 +104,28 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
 
     /// Endpoint that allows the owner or a trustworthy admin address to add a new farm
     #[endpoint(addFarms)]
-    fn add_farms(&self, farms: MultiValueEncoded<ManagedAddress>) {
+    fn add_farms(
+        &self,
+        farm_address: ManagedAddress,   // farm
+        pair_address: ManagedAddress,   // swap pool
+    ) {
         self.require_caller_has_owner_or_admin_permissions();
 
-        for farm_addr in farms {
-            let farm_state_mapper = self.farm_state(&farm_addr);
-            require!(farm_state_mapper.is_empty(), ERROR_FARM_ALREADY_DEFINED);
-            self.require_sc_address(&farm_addr);
+        let farm_state_mapper = self.farm_state(&farm_address);
+        require!(farm_state_mapper.is_empty(), ERROR_FARM_ALREADY_DEFINED);
+        self.require_sc_address(&farm_address);
 
-            let farm_state = FarmState {
-                farm_staked_value: BigUint::zero(),
-                farm_token_nonce: 0u64,
-                reward_token_nonce: 0u64,
-                farm_unstaked_value: BigUint::zero(),
-                reward_reserve: BigUint::zero(),
-                farm_rps: BigUint::zero(),
-            };
-            farm_state_mapper.set(farm_state);
-            self.farm_addresses().insert(farm_addr);
-        }
+        let farm_state = FarmState {
+            farm_staked_value: BigUint::zero(),
+            farm_token_nonce: 0u64,
+            reward_token_nonce: 0u64,
+            farm_unstaked_value: BigUint::zero(),
+            reward_reserve: BigUint::zero(),
+            farm_rps: BigUint::zero(),
+        };
+        farm_state_mapper.set(farm_state);
+        self.pair_address(&farm_address).set(pair_address);
+        self.farm_addresses().insert(farm_address);
     }
 
     /// Endpoint that allows the owner or a trustworthy admin address to remove a farm, if no funds were deposited
@@ -239,6 +242,15 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     //
     #[storage_mapper("farmState")]
     fn farm_state(&self, farm_address: &ManagedAddress) -> SingleValueMapper<FarmState<Self::Api>>;
+
+    #[storage_mapper("pair_address")]
+    fn pair_address(&self, farm_address: &ManagedAddress) -> SingleValueMapper<ManagedAddress>;
+
+    #[storage_mapper("pending_first_token_amount")]
+    fn pending_first_token_amount(&self, farm_address: &ManagedAddress) -> SingleValueMapper<BigUint>;
+
+    #[storage_mapper("pending_second_token_amount")]
+    fn pending_second_token_amount(&self, farm_address: &ManagedAddress) -> SingleValueMapper<BigUint>;
 
     #[view(getFarmAddresses)]
     #[storage_mapper("farm_addresses")]
