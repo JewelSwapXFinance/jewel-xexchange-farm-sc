@@ -336,4 +336,72 @@ pub trait FarmInteractionsModule:
 
         EsdtTokenPayment::new(locked_token_id, farm_state.reward_token_nonce, reward)
     }
+
+    //
+    fn process_payments(
+        &self,
+        base_storage_cache: &BaseStorageCache<Self>,
+        swap_pair: &SwapPair<Self::Api>,
+        payments: &ManagedVec<EsdtTokenPayment>,
+    ) -> (BigUint, BigUint, BigUint) {
+        // check token is valid
+        for payment in payments.iter() {
+            require!(
+                payment.token_identifier == swap_pair.first_token_id || payment.token_identifier == swap_pair.second_token_id || payment.token_identifier == swap_pair.lp_token_id,
+                "Wrong payment token"
+            );
+        }
+
+        let first_amount = self.find_token_amount_in_payments(&swap_pair.first_token_id, &payments);
+        let second_amount = self.find_token_amount_in_payments(&swap_pair.second_token_id, &payments);
+        let lp_amount = self.find_token_amount_in_payments(&swap_pair.lp_token_id, &payments);
+
+        // check min_deposit_value
+        let value_sum_in_mdbt
+            = &self.get_equivalent(&swap_pair, &swap_pair.first_token_id, &base_storage_cache.min_deposit_base_token, &first_amount)
+                + &self.get_equivalent(&swap_pair, &swap_pair.second_token_id, &base_storage_cache.min_deposit_base_token, &second_amount)
+                + &self.get_equivalent(&swap_pair, &swap_pair.lp_token_id, &base_storage_cache.min_deposit_base_token, &lp_amount);
+        require!(
+            value_sum_in_mdbt >= base_storage_cache.min_deposit_base_amount,
+            "Total value of deposit tokens must be greater than minimum deposit value"
+        );
+
+        (first_amount, second_amount, lp_amount)
+    }
+
+    fn do_balance_liquidity(
+        &self,
+        swap_pair: &SwapPair<Self::Api>,
+        old_first_amount: &BigUint,
+        old_second_amount: &BigUint,
+        _slippage_percent: u64,
+    ) -> (BigUint, BigUint) {
+        // balance liquidty
+        let onedex_swap_fee_percent = self.onedex_get_swap_fee_percent();
+        let (swap_amount_in, is_reversed) = self.calc_optimal_deposit(
+            old_first_amount,
+            old_second_amount,
+            &swap_pair.first_token_reserve,
+            &swap_pair.second_token_reserve,
+            onedex_swap_fee_percent,
+        );
+
+        let (new_first_amount, new_second_amount) = if !is_reversed {
+            let swap_amount_out = self.onedex_swap_fixed_input(
+                &swap_pair.first_token_id,
+                &swap_pair.second_token_id,
+                &swap_amount_in,
+            );
+            (old_first_amount - &swap_amount_in, old_second_amount + &swap_amount_out)
+        } else {
+            let swap_amount_out = self.onedex_swap_fixed_input(
+                &swap_pair.second_token_id,
+                &swap_pair.first_token_id,
+                &swap_amount_in,
+            );
+            (old_first_amount + &swap_amount_out, old_second_amount - &swap_amount_in)
+        };
+
+        (new_first_amount, new_second_amount)
+    }
 }
