@@ -3,13 +3,9 @@ multiversx_sc::derive_imports!();
 
 use common_structs::Epoch;
 
-use crate::{common::{
-    errors::{
-        ERROR_DIVISION_CONSTANT_VALUE, ERROR_FARM_ALREADY_DEFINED, ERROR_FARM_DOES_NOT_EXIST,
-        ERROR_FARM_HAS_FUNDS,
-    },
-    structs::{FarmState},
-}, constants::*};
+use crate::errors::*;
+use crate::contexts::FarmState;
+use crate::constants::*;
 
 #[multiversx_sc::module]
 pub trait JxfConfigModule: // Jewel xExchange Farm Config

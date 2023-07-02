@@ -2,10 +2,10 @@
 
 multiversx_sc::imports!();
 
-pub mod common;
 pub mod interactors;
 pub mod logic;
 pub mod contexts;
+pub mod errors;
 pub mod jxf_config;
 pub mod constants;
 

@@ -2,7 +2,8 @@ multiversx_sc::imports!();
 
 use common_structs::PaymentsVec;
 
-use crate::{common::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND}, constants::DEFAULT_LOCK_EPOCHS};
+use crate::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND};
+use crate::constants::DEFAULT_LOCK_EPOCHS;
 
 #[multiversx_sc::module]
 pub trait LockedTokenLogicModule:

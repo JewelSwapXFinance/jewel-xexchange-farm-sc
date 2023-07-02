@@ -1,14 +1,13 @@
 multiversx_sc::imports!();
 
-use crate::{common::{
-    errors::{
-        ERROR_BAD_PAYMENT_TOKENS,
-        ERROR_EXTERNAL_CONTRACT_OUTPUT,
-        ERROR_FARM_DOES_NOT_EXIST,
-        ERROR_UNBOND_TOO_SOON,
-    },
-    structs::{FarmState, UnstakeFarmAttributes, WrappedFarmTokenAttributes},
-}, constants::*};
+use crate::errors::{
+    ERROR_BAD_PAYMENT_TOKENS,
+    ERROR_EXTERNAL_CONTRACT_OUTPUT,
+    ERROR_FARM_DOES_NOT_EXIST,
+    ERROR_UNBOND_TOO_SOON,
+};
+use crate::contexts::{FarmState, UnstakeFarmAttributes, WrappedFarmTokenAttributes};
+use crate::constants::*;
 use common_structs::PaymentsVec;
 
 pub type ClaimRewardsResultType<BigUint> =
