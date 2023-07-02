@@ -6,7 +6,7 @@ use crate::errors::{
     ERROR_FARM_DOES_NOT_EXIST,
     ERROR_UNBOND_TOO_SOON,
 };
-use crate::contexts::{FarmState, UnstakeFarmAttributes, WrappedFarmTokenAttributes};
+use crate::common::{FarmState, UnstakeFarmAttributes, WrappedFarmTokenAttributes};
 use crate::constants::*;
 use common_structs::PaymentsVec;
 
@@ -29,20 +29,38 @@ pub trait FarmInteractionsModule:
     #[payable("*")]
     #[endpoint(enterFarm)]
     fn enter_farm_endpoint(&self, farm_address: ManagedAddress) -> EsdtTokenPayment {
-        let payment = self.call_value().single_esdt();
+        let original_payments = self.call_value().all_esdt_transfers().deref().clone();
+
         let mut farm_state_mapper = self.farm_state(&farm_address);
         require!(!farm_state_mapper.is_empty(), ERROR_FARM_DOES_NOT_EXIST);
-        let farming_token_id = self.get_farming_token(&farm_address);
-        require!(
-            farming_token_id == payment.token_identifier,
-            ERROR_BAD_PAYMENT_TOKENS
-        );
+        // let farming_token_id = self.get_farming_token(&farm_address);
+        // require!(
+        //     farming_token_id == payment.token_identifier,
+        //     ERROR_BAD_PAYMENT_TOKENS
+        // );
 
         let farm_token_id = self.get_farm_token(&farm_address);
         let division_safety_constant = self.get_division_safety_constant(&farm_address);
 
         // Needed in order to have the most up-to-date farm state, to properly compute the users positions
         self.claim_and_update_farm_state(&farm_address, &mut farm_state_mapper);
+
+        //
+        let (mut first_amount, mut second_amount, mut lp_token_amount) = self.process_payments(
+            &base_storage_cache,
+            &swap_pair,
+            &original_payments,
+        );
+
+        // balance tokens for providing liquidity
+        (first_amount, second_amount) = self.do_balance_liquidity(
+            &swap_pair,
+            &(&first_amount + &base_storage_cache.pending_first_token_amount),
+            &(&second_amount + &base_storage_cache.pending_second_token_amount),
+            slippage_percent
+        );
+
+        //
 
         let farm_state = farm_state_mapper.get();
         let mut enter_farm_payments = ManagedVec::from_single_item(payment);

@@ -4,7 +4,7 @@ multiversx_sc::derive_imports!();
 use common_structs::Epoch;
 
 use crate::errors::*;
-use crate::contexts::FarmState;
+use crate::common::FarmState;
 use crate::constants::*;
 
 #[multiversx_sc::module]

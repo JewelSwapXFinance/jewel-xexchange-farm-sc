@@ -20,6 +20,32 @@ pub type PairTokenPayments<M> = PairRemoveLiqResult<M>;
 #[multiversx_sc::module]
 pub trait PairInteractorModule
 {
+    fn read_raw_storage_from_pair<T: TopDecode>(&self, pair_address: &ManagedAddress, key: ManagedBuffer) -> T {
+        self.storage_raw()
+            .read_from_address(&pair_address, key)
+    }
+
+    fn call_pair_get_first_token_id(
+        &self,
+        pair_address: &ManagedAddress,
+    ) -> TokenIdentifier {
+        self.read_raw_storage_from_pair(pair_address, ManagedBuffer::new_from_bytes(b"first_token_id"))
+    }
+
+    fn call_pair_get_second_token_id(
+        &self,
+        pair_address: &ManagedAddress,
+    ) -> TokenIdentifier {
+        self.read_raw_storage_from_pair(pair_address, ManagedBuffer::new_from_bytes(b"second_token_id"))
+    }
+
+    fn call_pair_get_total_fee_percent(
+        &self,
+        pair_address: &ManagedAddress,
+    ) -> TokenIdentifier {
+        self.read_raw_storage_from_pair(pair_address, ManagedBuffer::new_from_bytes(b"total_fee_percent"))
+    }
+
     fn call_pair_swap(
         &self,
         pair_address: &ManagedAddress,

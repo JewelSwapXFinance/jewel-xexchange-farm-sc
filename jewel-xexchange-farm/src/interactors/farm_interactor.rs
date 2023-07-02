@@ -5,7 +5,7 @@ use farm::{
     base_functions::ClaimRewardsResultType, EnterFarmResultType, ExitFarmWithPartialPosResultType,
 };
 
-use crate::contexts::{FarmState};
+use crate::common::{FarmState};
 
 #[multiversx_sc::module]
 pub trait FarmInteractorModule:
