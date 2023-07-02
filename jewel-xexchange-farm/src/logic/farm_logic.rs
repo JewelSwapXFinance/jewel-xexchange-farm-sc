@@ -16,7 +16,7 @@ pub type ClaimRewardsResultType<BigUint> =
     MultiValue2<EsdtTokenPayment<BigUint>, EsdtTokenPayment<BigUint>>;
 
 #[multiversx_sc::module]
-pub trait FarmInteractionsModule:
+pub trait FarmLogicModule:
     energy_query::EnergyQueryModule
     + token_send::TokenSendModule
     + utils::UtilsModule
@@ -32,7 +32,7 @@ pub trait FarmInteractionsModule:
     #[payable("*")]
     #[endpoint(enterFarm)]
     fn enter_farm_endpoint(&self, farm_address: ManagedAddress) -> EsdtTokenPayment {
-        let original_payments = self.call_value().all_esdt_transfers().deref().clone();
+        let original_payments = self.call_value().all_esdt_transfers().clone();
 
         let mut farm_state_mapper = self.farm_state(&farm_address);
         require!(!farm_state_mapper.is_empty(), ERROR_FARM_DOES_NOT_EXIST);
@@ -66,20 +66,21 @@ pub trait FarmInteractionsModule:
         );
 
         // add liquidity to DEX pool and get LP token
-        let (received_lp_token_amount, pending_first_token_amount, pending_second_token_amount) = self.onedex_add_liquidity(
-            &swap_pair.lp_token_id,
-            &swap_pair.first_token_id,
-            &first_amount,
-            &swap_pair.second_token_id,
-            &second_amount,
+        // let (received_lp_token_amount, pending_first_token_amount, pending_second_token_amount) = 
+        let pair_add_liq_result = self.call_pair_add_liquidity(
+            pair_address,
+            EsdtTokenPayment::new(pair_context.first_token_id.clone(), 0, first_amount),
+            EsdtTokenPayment::new(pair_context.second_token_id.clone(), 0, second_amount),
         );
-        lp_token_amount += &received_lp_token_amount;
-        base_storage_cache.pending_first_token_amount = pending_first_token_amount;
-        base_storage_cache.pending_second_token_amount = pending_second_token_amount;
+        lp_token_amount += &pair_add_liq_result.lp_tokens.amount;
+        self.pending_first_token_amount(&farm_address).set(&pair_add_liq_result.first_tokens_remaining.amount);
+        self.pending_second_token_amount(&farm_address).set(&pair_add_liq_result.second_tokens_remaining.amount);
 
         //
         let farm_state = farm_state_mapper.get();
-        let mut enter_farm_payments = ManagedVec::from_single_item(payment);
+        let mut enter_farm_payments = ManagedVec::from_single_item(
+            EsdtTokenPayment::new(pair_context.lp_token_id.clone(), 0, lp_token_amount),
+        );
 
         let current_farm_position = EsdtTokenPayment::new(
             farm_token_id,
@@ -448,20 +449,20 @@ pub trait FarmInteractionsModule:
             &self.call_pair_get_equivalent(
                 &pair_context.pair_address,
                 &pair_context.first_token_id,
+                &first_amount,
                 token_out,
-                &first_amount
             ) + &self.call_pair_get_equivalent(
                 &pair_context.pair_address,
                 &pair_context.second_token_id,
+                &second_amount,
                 token_out,
-                &second_amount
             )
         } else {
             self.call_pair_get_equivalent(
                 &pair_context.pair_address,
                 token_in,
-                token_out,
                 amount_in,
+                token_out,
             )
         }
     }
@@ -505,29 +506,30 @@ pub trait FarmInteractionsModule:
         old_second_amount: &BigUint,
     ) -> (BigUint, BigUint) {
         // balance liquidty
-        let onedex_swap_fee_percent = self.onedex_get_swap_fee_percent();
         let (swap_amount_in, is_reversed) = self.calc_optimal_deposit(
             old_first_amount,
             old_second_amount,
             &pair_context.first_token_reserve,
             &pair_context.second_token_reserve,
-            onedex_swap_fee_percent,
+            pair_context.swap_fee.clone(),
         );
 
         let (new_first_amount, new_second_amount) = if !is_reversed {
-            let swap_amount_out = self.onedex_swap_fixed_input(
+            let swap_payment_out = self.call_pair_swap(
+                &pair_context.pair_address,
                 &pair_context.first_token_id,
-                &pair_context.second_token_id,
                 &swap_amount_in,
+                &pair_context.second_token_id,
             );
-            (old_first_amount - &swap_amount_in, old_second_amount + &swap_amount_out)
+            (old_first_amount - &swap_amount_in, old_second_amount + &swap_payment_out.amount)
         } else {
-            let swap_amount_out = self.onedex_swap_fixed_input(
+            let swap_payment_out = self.call_pair_swap(
+                &pair_context.pair_address,
                 &pair_context.second_token_id,
-                &pair_context.first_token_id,
                 &swap_amount_in,
+                &pair_context.first_token_id,
             );
-            (old_first_amount + &swap_amount_out, old_second_amount - &swap_amount_in)
+            (old_first_amount + &swap_payment_out.amount, old_second_amount - &swap_amount_in)
         };
 
         (new_first_amount, new_second_amount)

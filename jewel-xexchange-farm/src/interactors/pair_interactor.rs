@@ -1,4 +1,4 @@
-use pair::{AddLiquidityResultType, RemoveLiquidityResultType};
+use pair::{AddLiquidityResultType, RemoveLiquidityResultType, config::ProxyTrait as _};
 
 use crate::contexts::pair_context::PairContext;
 
@@ -55,18 +55,40 @@ pub trait PairInteractorModule
         self.read_raw_storage_from_pair(pair_address, ManagedBuffer::new_from_bytes(b"lpTokenIdentifier"))
     }
 
+    fn call_pair_get_lp_token_supply(
+        &self,
+        pair_address: &ManagedAddress,
+    ) -> BigUint {
+        self.read_raw_storage_from_pair(pair_address, ManagedBuffer::new_from_bytes(b"lp_token_supply"))
+    }
+
+    fn call_pair_get_token_reserve(
+        &self,
+        pair_address: &ManagedAddress,
+        token_id: &TokenIdentifier,
+    ) -> BigUint {
+        self.pair_proxy(pair_address.clone())
+            .pair_reserve(token_id)
+            .execute_on_dest_context()
+    }
+
     fn call_pair_get_context(
         &self,
         pair_address: &ManagedAddress,
         farm_address: &ManagedAddress,
     ) -> PairContext<Self::Api> {
+        let first_token_id = self.call_pair_get_first_token_id(pair_address);
+        let second_token_id = self.call_pair_get_second_token_id(pair_address);
         PairContext {
             pair_address: pair_address.clone(),
             farm_address: farm_address.clone(),
-            first_token_id: self.call_pair_get_first_token_id(pair_address),
-            second_token_id: self.call_pair_get_second_token_id(pair_address),
+            first_token_reserve: self.call_pair_get_token_reserve(pair_address, &first_token_id),
+            second_token_reserve: self.call_pair_get_token_reserve(pair_address, &second_token_id),
+            first_token_id,
+            second_token_id,
             swap_fee: self.call_pair_get_total_fee_percent(pair_address),
             lp_token_id: self.call_pair_get_lp_token_id(pair_address),
+            lp_token_supply: self.call_pair_get_lp_token_supply(pair_address),
         }
     }
 

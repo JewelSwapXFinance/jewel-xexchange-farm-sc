@@ -27,8 +27,9 @@ pub trait JewelXexchangeFarmContract:
     + interactors::locked_token_interactor::LockedTokenInteractorModule
     + interactors::farm_interactor::FarmInteractorModule
     + interactors::energy_update_interactor::EnergyUpdateInteractorModule
+    + interactors::pair_interactor::PairInteractorModule
     + logic::locked_token_logic::LockedTokenLogicModule
-    + logic::farm_logic::FarmInteractionsModule
+    + logic::farm_logic::FarmLogicModule
     + logic::fee_collector_logic::FeesCollectorLogicModule
     + logic::stake_logic::StakeLogicModule
 {
