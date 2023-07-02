@@ -58,14 +58,35 @@ pub trait PairInteractorModule
     fn call_pair_get_context(
         &self,
         pair_address: &ManagedAddress,
+        farm_address: &ManagedAddress,
     ) -> PairContext<Self::Api> {
         PairContext {
             pair_address: pair_address.clone(),
+            farm_address: farm_address.clone(),
             first_token_id: self.call_pair_get_first_token_id(pair_address),
             second_token_id: self.call_pair_get_second_token_id(pair_address),
             swap_fee: self.call_pair_get_total_fee_percent(pair_address),
             lp_token_id: self.call_pair_get_lp_token_id(pair_address),
         }
+    }
+
+    fn call_pair_get_equivalent(
+        &self,
+        pair_address: &ManagedAddress,
+        token_in: &TokenIdentifier,
+        amount_in: &BigUint,
+        token_out: &TokenIdentifier,
+    ) -> BigUint {
+        if *token_in == *token_out {
+            return amount_in.clone();
+        }
+        if *amount_in == 0 {
+            return BigUint::zero();
+        }
+
+        self.pair_proxy(pair_address.clone())
+            .get_equivalent(token_in.clone(), amount_in.clone())
+            .execute_on_dest_context()
     }
 
     fn call_pair_swap(

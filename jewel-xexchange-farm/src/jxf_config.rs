@@ -104,6 +104,8 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
         &self,
         farm_address: ManagedAddress,   // farm
         pair_address: ManagedAddress,   // swap pool
+        min_deposit_base_token: TokenIdentifier,
+        min_deposit_base_amount: BigUint,
     ) {
         self.require_caller_has_owner_or_admin_permissions();
 
@@ -121,6 +123,8 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
         };
         farm_state_mapper.set(farm_state);
         self.pair_address(&farm_address).set(pair_address);
+        self.min_deposit_base_token(&farm_address).set(&min_deposit_base_token);
+        self.min_deposit_base_amount(&farm_address).set(&min_deposit_base_amount);
         self.farm_addresses().insert(farm_address);
     }
 
@@ -140,6 +144,20 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
         }
     }
 
+    #[endpoint(setMinDepositValues)]
+    fn set_min_deposit_values(
+        &self,
+        items: MultiValueEncoded<MultiValue3<ManagedAddress, TokenIdentifier, BigUint>>, // farm_id, min_deposit_base_token, min_deposit_base_amount
+    ) {
+        self.require_caller_has_owner_or_admin_permissions();
+
+        for (farm_address, min_deposit_base_token, min_deposit_base_amount) in items.into_iter().map(|v| v.into_tuple()) {
+            self.min_deposit_base_token(&farm_address).set(&min_deposit_base_token);
+            self.min_deposit_base_amount(&farm_address).set(&min_deposit_base_amount);
+        }
+    }
+
+    //
     fn get_token_attributes<T: TopDecode>(
         &self,
         token_id: &TokenIdentifier,
@@ -247,6 +265,12 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
 
     #[storage_mapper("pending_second_token_amount")]
     fn pending_second_token_amount(&self, farm_address: &ManagedAddress) -> SingleValueMapper<BigUint>;
+
+    #[storage_mapper("min_deposit_base_token")]
+    fn min_deposit_base_token(&self, farm_address: &ManagedAddress) -> SingleValueMapper<TokenIdentifier>;
+
+    #[storage_mapper("min_deposit_base_amount")]
+    fn min_deposit_base_amount(&self, farm_address: &ManagedAddress) -> SingleValueMapper<BigUint>;
 
     #[view(getFarmAddresses)]
     #[storage_mapper("farm_addresses")]

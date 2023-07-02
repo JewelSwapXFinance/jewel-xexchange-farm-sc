@@ -10,6 +10,7 @@ use crate::errors::{
 use crate::common::{FarmState, UnstakeFarmAttributes, WrappedFarmTokenAttributes};
 use crate::constants::*;
 use common_structs::PaymentsVec;
+use pair::config::MAX_PERCENTAGE;
 
 pub type ClaimRewardsResultType<BigUint> =
     MultiValue2<EsdtTokenPayment<BigUint>, EsdtTokenPayment<BigUint>>;
@@ -49,7 +50,7 @@ pub trait FarmInteractionsModule:
 
         //
         let pair_address = self.pair_address(&farm_address).get();
-        let pair_context = self.call_pair_get_context(&pair_address);
+        let pair_context = self.call_pair_get_context(&pair_address, &farm_address);
 
         // process payments
         let (mut first_amount, mut second_amount, mut lp_token_amount) = self.process_payments(
@@ -59,14 +60,24 @@ pub trait FarmInteractionsModule:
 
         // balance tokens for providing liquidity
         (first_amount, second_amount) = self.do_balance_liquidity(
-            &swap_pair,
-            &(&first_amount + &base_storage_cache.pending_first_token_amount),
-            &(&second_amount + &base_storage_cache.pending_second_token_amount),
-            slippage_percent
+            &pair_context,
+            &(&first_amount + &self.pending_first_token_amount(&farm_address).get()),
+            &(&second_amount + &self.pending_second_token_amount(&farm_address).get()),
         );
 
-        //
+        // add liquidity to DEX pool and get LP token
+        let (received_lp_token_amount, pending_first_token_amount, pending_second_token_amount) = self.onedex_add_liquidity(
+            &swap_pair.lp_token_id,
+            &swap_pair.first_token_id,
+            &first_amount,
+            &swap_pair.second_token_id,
+            &second_amount,
+        );
+        lp_token_amount += &received_lp_token_amount;
+        base_storage_cache.pending_first_token_amount = pending_first_token_amount;
+        base_storage_cache.pending_second_token_amount = pending_second_token_amount;
 
+        //
         let farm_state = farm_state_mapper.get();
         let mut enter_farm_payments = ManagedVec::from_single_item(payment);
 
@@ -375,7 +386,86 @@ pub trait FarmInteractionsModule:
             None => BigUint::zero(),
         }
     }
-    
+
+    /// return (swap_amount, is_reversed)
+    fn calc_optimal_deposit(
+        &self,
+        amount_a: &BigUint,
+        amount_b: &BigUint,
+        reserve_a: &BigUint,
+        reserve_b: &BigUint,
+        swap_fee_percent: u64,
+    ) -> (BigUint, bool) {
+        if amount_a * reserve_b >= amount_b * reserve_a {
+            (self.calc_optimal_deposit_a(amount_a, amount_b, reserve_a, reserve_b, swap_fee_percent), false)
+        } else {
+            (self.calc_optimal_deposit_a(amount_b, amount_a, reserve_b, reserve_a, swap_fee_percent), true)
+        }
+    }
+
+    /// amount_a amount of token A desired to deposit
+    /// amount_b amonut of token B desired to deposit
+    /// reserve_a amount of token A in reserve
+    /// reserve_b amount of token B in reserve
+    fn calc_optimal_deposit_a(
+        &self,
+        amount_a: &BigUint,
+        amount_b: &BigUint,
+        reserve_a: &BigUint,
+        reserve_b: &BigUint,
+        swap_fee_percent: u64,
+    ) -> BigUint {
+        require!(
+            amount_a * reserve_b >= amount_b * reserve_a,
+            "calc_optimal_deposit_a: Reversed"
+        );
+
+        let a = MAX_PERCENTAGE - swap_fee_percent;
+        let b = reserve_a * (MAX_PERCENTAGE * 2 - swap_fee_percent);
+        let _c = &(amount_a * reserve_b) - &(amount_b * reserve_a);
+        let c = &_c * MAX_PERCENTAGE / &(amount_b + reserve_b) * reserve_a;
+
+        let d = &c * a * 4u64;
+        let e = (&(&b * &b) + &d).sqrt();
+
+        let numerator = &e - &b;
+        let denominator = a * 2u64;
+
+        &numerator / denominator
+    }
+
+    fn get_equivalent(
+        &self,
+        pair_context: &PairContext<Self::Api>,
+        token_in: &TokenIdentifier,
+        token_out: &TokenIdentifier,
+        amount_in: &BigUint,
+    ) -> BigUint {
+        if *token_in == pair_context.lp_token_id {    // if token_in is LP token
+            let first_amount = &pair_context.first_token_reserve * amount_in / &pair_context.lp_token_supply;
+            let second_amount = &pair_context.second_token_reserve * amount_in / &pair_context.lp_token_supply;
+            
+            &self.call_pair_get_equivalent(
+                &pair_context.pair_address,
+                &pair_context.first_token_id,
+                token_out,
+                &first_amount
+            ) + &self.call_pair_get_equivalent(
+                &pair_context.pair_address,
+                &pair_context.second_token_id,
+                token_out,
+                &second_amount
+            )
+        } else {
+            self.call_pair_get_equivalent(
+                &pair_context.pair_address,
+                token_in,
+                token_out,
+                amount_in,
+            )
+        }
+    }
+
     fn process_payments(
         &self,
         pair_context: &PairContext<Self::Api>,
@@ -392,14 +482,16 @@ pub trait FarmInteractionsModule:
         let first_amount = self.find_token_amount_in_payments(&pair_context.first_token_id, &payments);
         let second_amount = self.find_token_amount_in_payments(&pair_context.second_token_id, &payments);
         let lp_amount = self.find_token_amount_in_payments(&pair_context.lp_token_id, &payments);
+        let min_deposit_base_token = self.min_deposit_base_token(&pair_context.farm_address).get();
+        let min_deposit_base_amount = self.min_deposit_base_amount(&pair_context.farm_address).get();
 
         // check min_deposit_value
         let value_sum_in_mdbt
-            = &self.get_equivalent(&swap_pair, &pair_context.first_token_id, &base_storage_cache.min_deposit_base_token, &first_amount)
-                + &self.get_equivalent(&swap_pair, &pair_context.second_token_id, &base_storage_cache.min_deposit_base_token, &second_amount)
-                + &self.get_equivalent(&swap_pair, &pair_context.lp_token_id, &base_storage_cache.min_deposit_base_token, &lp_amount);
+            = &self.get_equivalent(&pair_context, &pair_context.first_token_id, &min_deposit_base_token, &first_amount)
+                + &self.get_equivalent(&pair_context, &pair_context.second_token_id, &min_deposit_base_token, &second_amount)
+                + &self.get_equivalent(&pair_context, &pair_context.lp_token_id, &min_deposit_base_token, &lp_amount);
         require!(
-            value_sum_in_mdbt >= base_storage_cache.min_deposit_base_amount,
+            value_sum_in_mdbt >= min_deposit_base_amount,
             "Total value of deposit tokens must be greater than minimum deposit value"
         );
 
@@ -408,32 +500,31 @@ pub trait FarmInteractionsModule:
 
     fn do_balance_liquidity(
         &self,
-        swap_pair: &SwapPair<Self::Api>,
+        pair_context: &PairContext<Self::Api>,
         old_first_amount: &BigUint,
         old_second_amount: &BigUint,
-        _slippage_percent: u64,
     ) -> (BigUint, BigUint) {
         // balance liquidty
         let onedex_swap_fee_percent = self.onedex_get_swap_fee_percent();
         let (swap_amount_in, is_reversed) = self.calc_optimal_deposit(
             old_first_amount,
             old_second_amount,
-            &swap_pair.first_token_reserve,
-            &swap_pair.second_token_reserve,
+            &pair_context.first_token_reserve,
+            &pair_context.second_token_reserve,
             onedex_swap_fee_percent,
         );
 
         let (new_first_amount, new_second_amount) = if !is_reversed {
             let swap_amount_out = self.onedex_swap_fixed_input(
-                &swap_pair.first_token_id,
-                &swap_pair.second_token_id,
+                &pair_context.first_token_id,
+                &pair_context.second_token_id,
                 &swap_amount_in,
             );
             (old_first_amount - &swap_amount_in, old_second_amount + &swap_amount_out)
         } else {
             let swap_amount_out = self.onedex_swap_fixed_input(
-                &swap_pair.second_token_id,
-                &swap_pair.first_token_id,
+                &pair_context.second_token_id,
+                &pair_context.first_token_id,
                 &swap_amount_in,
             );
             (old_first_amount + &swap_amount_out, old_second_amount - &swap_amount_in)
