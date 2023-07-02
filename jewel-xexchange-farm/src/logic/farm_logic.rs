@@ -1,5 +1,6 @@
 multiversx_sc::imports!();
 
+use crate::contexts::pair_context::PairContext;
 use crate::errors::{
     ERROR_BAD_PAYMENT_TOKENS,
     ERROR_EXTERNAL_CONTRACT_OUTPUT,
@@ -24,6 +25,7 @@ pub trait FarmInteractionsModule:
     + crate::interactors::farm_interactor::FarmInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
+    + crate::interactors::pair_interactor::PairInteractorModule
     + crate::logic::locked_token_logic::LockedTokenLogicModule
 {
     #[payable("*")]
@@ -46,9 +48,12 @@ pub trait FarmInteractionsModule:
         self.claim_and_update_farm_state(&farm_address, &mut farm_state_mapper);
 
         //
+        let pair_address = self.pair_address(&farm_address).get();
+        let pair_context = self.call_pair_get_context(&pair_address);
+
+        // process payments
         let (mut first_amount, mut second_amount, mut lp_token_amount) = self.process_payments(
-            &base_storage_cache,
-            &swap_pair,
+            &pair_context,
             &original_payments,
         );
 
@@ -356,29 +361,43 @@ pub trait FarmInteractionsModule:
     }
 
     //
+    fn find_token_amount_in_payments(
+        &self,
+        target_token: &TokenIdentifier,
+        payments: &ManagedVec<EsdtTokenPayment>
+    ) -> BigUint {
+        let opt_payment = payments
+            .iter()
+            .find(|payment| payment.token_identifier == *target_token);
+
+        match opt_payment {
+            Some(payment) => payment.amount,
+            None => BigUint::zero(),
+        }
+    }
+    
     fn process_payments(
         &self,
-        base_storage_cache: &BaseStorageCache<Self>,
-        swap_pair: &SwapPair<Self::Api>,
+        pair_context: &PairContext<Self::Api>,
         payments: &ManagedVec<EsdtTokenPayment>,
     ) -> (BigUint, BigUint, BigUint) {
         // check token is valid
         for payment in payments.iter() {
             require!(
-                payment.token_identifier == swap_pair.first_token_id || payment.token_identifier == swap_pair.second_token_id || payment.token_identifier == swap_pair.lp_token_id,
+                payment.token_identifier == pair_context.first_token_id || payment.token_identifier == pair_context.second_token_id || payment.token_identifier == pair_context.lp_token_id,
                 "Wrong payment token"
             );
         }
 
-        let first_amount = self.find_token_amount_in_payments(&swap_pair.first_token_id, &payments);
-        let second_amount = self.find_token_amount_in_payments(&swap_pair.second_token_id, &payments);
-        let lp_amount = self.find_token_amount_in_payments(&swap_pair.lp_token_id, &payments);
+        let first_amount = self.find_token_amount_in_payments(&pair_context.first_token_id, &payments);
+        let second_amount = self.find_token_amount_in_payments(&pair_context.second_token_id, &payments);
+        let lp_amount = self.find_token_amount_in_payments(&pair_context.lp_token_id, &payments);
 
         // check min_deposit_value
         let value_sum_in_mdbt
-            = &self.get_equivalent(&swap_pair, &swap_pair.first_token_id, &base_storage_cache.min_deposit_base_token, &first_amount)
-                + &self.get_equivalent(&swap_pair, &swap_pair.second_token_id, &base_storage_cache.min_deposit_base_token, &second_amount)
-                + &self.get_equivalent(&swap_pair, &swap_pair.lp_token_id, &base_storage_cache.min_deposit_base_token, &lp_amount);
+            = &self.get_equivalent(&swap_pair, &pair_context.first_token_id, &base_storage_cache.min_deposit_base_token, &first_amount)
+                + &self.get_equivalent(&swap_pair, &pair_context.second_token_id, &base_storage_cache.min_deposit_base_token, &second_amount)
+                + &self.get_equivalent(&swap_pair, &pair_context.lp_token_id, &base_storage_cache.min_deposit_base_token, &lp_amount);
         require!(
             value_sum_in_mdbt >= base_storage_cache.min_deposit_base_amount,
             "Total value of deposit tokens must be greater than minimum deposit value"

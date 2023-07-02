@@ -1,5 +1,7 @@
 use pair::{AddLiquidityResultType, RemoveLiquidityResultType};
 
+use crate::contexts::pair_context::PairContext;
+
 multiversx_sc::imports!();
 
 pub const MIN_AMOUNT_OUT: u32 = 1;
@@ -42,8 +44,28 @@ pub trait PairInteractorModule
     fn call_pair_get_total_fee_percent(
         &self,
         pair_address: &ManagedAddress,
-    ) -> TokenIdentifier {
+    ) -> u64 {
         self.read_raw_storage_from_pair(pair_address, ManagedBuffer::new_from_bytes(b"total_fee_percent"))
+    }
+
+    fn call_pair_get_lp_token_id(
+        &self,
+        pair_address: &ManagedAddress,
+    ) -> TokenIdentifier {
+        self.read_raw_storage_from_pair(pair_address, ManagedBuffer::new_from_bytes(b"lpTokenIdentifier"))
+    }
+
+    fn call_pair_get_context(
+        &self,
+        pair_address: &ManagedAddress,
+    ) -> PairContext<Self::Api> {
+        PairContext {
+            pair_address: pair_address.clone(),
+            first_token_id: self.call_pair_get_first_token_id(pair_address),
+            second_token_id: self.call_pair_get_second_token_id(pair_address),
+            swap_fee: self.call_pair_get_total_fee_percent(pair_address),
+            lp_token_id: self.call_pair_get_lp_token_id(pair_address),
+        }
     }
 
     fn call_pair_swap(

@@ -2,14 +2,14 @@
 
 multiversx_sc::imports!();
 
+pub mod contexts;
 pub mod interactors;
 pub mod logic;
-pub mod common;
 pub mod errors;
 pub mod jxf_config;
 pub mod constants;
 
-use common::*;
+use contexts::*;
 use permissions_module::Permissions;
 
 #[multiversx_sc::contract]
