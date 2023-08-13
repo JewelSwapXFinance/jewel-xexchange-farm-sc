@@ -1,6 +1,6 @@
 PROXY=https://testnet-gateway.multiversx.com
 CHAIN_ID="T"
-WALLET="./wallets/shard1-odin.pem"
+WALLET="./wallets/shard0-test1.pem"
 ADDRESS=$(mxpy data load --key=address-testnet)
 BYTECODE="./output/jewel-xexchange-farm.wasm"
 ######################################################################
