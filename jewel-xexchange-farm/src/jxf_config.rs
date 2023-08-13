@@ -85,13 +85,13 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
         );
 
         let mut percent_sum: u64 = 0;
-        let mut fee_collector_id = 0;
+        let mut fee_address_id = 0;
         for (address, fee_percent) in items.into_iter().map(|v| v.into_tuple()) {
-            self.fee_percent(fee_collector_id).set(fee_percent);
-            self.fee_collector(fee_collector_id).set(&address);
+            self.fee_percent(fee_address_id).set(fee_percent);
+            self.fee_address(fee_address_id).set(&address);
             percent_sum += fee_percent;
 
-            fee_collector_id += 1;
+            fee_address_id += 1;
         }
         require!(
             percent_sum <= MAX_PERCENTAGE,
@@ -229,30 +229,24 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     fn lp_farm_address(&self) -> SingleValueMapper<ManagedAddress>;
 
     // storages
-    #[view(getWrappedFarmTokenId)]
     #[storage_mapper("wrappedFarmTokenId")]
     fn wrapped_farm_token(&self) -> NonFungibleTokenMapper;
 
-    #[view(getUnstakeFarmTokenId)]
     #[storage_mapper("unstakeFarmTokenId")]
     fn unstake_farm_token(&self) -> NonFungibleTokenMapper;
 
-    #[view(getJwlmexTokenId)]
     #[storage_mapper("jwlmex_token")]
     fn jwlmex_token(&self) -> FungibleTokenMapper;
 
-    #[view(getSjwlmexTokenId)]
     #[storage_mapper("sjwlmex_token")]
     fn sjwlmex_token(&self) -> FungibleTokenMapper;
 
     //
-    #[view(getFeePercents)]
     #[storage_mapper("fee_percent")]
     fn fee_percent(&self, id: usize) -> SingleValueMapper<u64>;
 
-    #[view(getFeeCollectors)]
-    #[storage_mapper("fee_collector")]
-    fn fee_collector(&self, id: usize) -> SingleValueMapper<ManagedAddress>;
+    #[storage_mapper("fee_address")]
+    fn fee_address(&self, id: usize) -> SingleValueMapper<ManagedAddress>;
 
     //
     #[storage_mapper("farmState")]
@@ -273,24 +267,19 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[storage_mapper("min_deposit_base_amount")]
     fn min_deposit_base_amount(&self, farm_address: &ManagedAddress) -> SingleValueMapper<BigUint>;
 
-    #[view(getFarmAddresses)]
     #[storage_mapper("farm_addresses")]
     fn farm_addresses(&self) -> UnorderedSetMapper<ManagedAddress>;
 
-    #[view(getLockedXmexReserve)]
     #[storage_mapper("locked_xmex_reserve")]
     fn locked_xmex_reserve(&self) -> SingleValueMapper<BigUint>;
 
-    #[view(getJwlmexSupply)]
     #[storage_mapper("jwlmex_supply")]
     fn jwlmex_supply(&self) -> SingleValueMapper<BigUint>;
 
     //
-    #[view(getJwlmexPoolReserve)]
     #[storage_mapper("jwlmex_pool_reserve")]
     fn jwlmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
 
-    #[view(getSjwlmexPoolReserve)]
     #[storage_mapper("sjwlmex_pool_reserve")]
     fn sjwlmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
 }

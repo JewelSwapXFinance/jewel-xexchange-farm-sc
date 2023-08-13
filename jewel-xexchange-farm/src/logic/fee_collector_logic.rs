@@ -34,7 +34,7 @@ pub trait FeesCollectorLogicModule:
         }
 
         self.send_multiple_tokens_if_not_zero(
-            &self.fee_collector(FEE_TREASURY_ID).get(),
+            &self.fee_address(FEE_TREASURY_ID).get(),
             &rewards
         );
 

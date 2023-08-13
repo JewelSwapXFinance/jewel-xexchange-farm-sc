@@ -9,6 +9,7 @@ pub mod errors;
 pub mod jxf_config;
 pub mod constants;
 
+use constants::FEE_COLLECTOR_COUNT;
 use contexts::*;
 use permissions_module::Permissions;
 
@@ -61,6 +62,13 @@ pub trait JewelXexchangeFarmContract:
 
     #[view(viewBaseContext)]
     fn view_base_context(&self) -> BaseContext<Self::Api> {
+        let mut fee_percents = ManagedVec::new();
+        let mut fee_addresses = ManagedVec::new();
+        for i in 0..FEE_COLLECTOR_COUNT {
+            fee_percents.push(self.fee_percent(i).get());
+            fee_addresses.push(self.fee_address(i).get());
+        }
+
         BaseContext {
             energy_factory_address: self.energy_factory_address().get(),
             fees_collector_sc_address: self.fees_collector_sc_address().get(),
@@ -69,6 +77,11 @@ pub trait JewelXexchangeFarmContract:
 
             wrapped_farm_token: self.wrapped_farm_token().get_token_id(),
             unstake_farm_token: self.unstake_farm_token().get_token_id(),
+            jwlmex_token: self.jwlmex_token().get_token_id(),
+            sjwlmex_token: self.sjwlmex_token().get_token_id(),
+
+            fee_percents,
+            fee_addresses,
         }
     }
 

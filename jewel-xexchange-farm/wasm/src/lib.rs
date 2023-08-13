@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           43
+// Endpoints:                           32
 // Async Callback:                       1
-// Total number of exported functions:  45
+// Total number of exported functions:  34
 
 #![no_std]
 #![feature(alloc_error_handler, lang_items)]
@@ -39,17 +39,6 @@ multiversx_sc_wasm_adapter::endpoints! {
         getFarmTokenId
         getDivisionSafetyConstant
         getMinimumFarmingEpoch
-        getWrappedFarmTokenId
-        getUnstakeFarmTokenId
-        getJwlmexTokenId
-        getSjwlmexTokenId
-        getFeePercents
-        getFeeCollectors
-        getFarmAddresses
-        getLockedXmexReserve
-        getJwlmexSupply
-        getJwlmexPoolReserve
-        getSjwlmexPoolReserve
         getLockOptions
         extendLockPeriod
         mintJwlmex

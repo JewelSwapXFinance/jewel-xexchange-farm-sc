@@ -36,6 +36,11 @@ pub struct BaseContext<M: ManagedTypeApi> {
 
     pub wrapped_farm_token: TokenIdentifier<M>,
     pub unstake_farm_token: TokenIdentifier<M>,
+    pub jwlmex_token: TokenIdentifier<M>,
+    pub sjwlmex_token: TokenIdentifier<M>,
+
+    pub fee_percents: ManagedVec<M, u64>,
+    pub fee_addresses: ManagedVec<M, ManagedAddress<M>>,
 }
 
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]

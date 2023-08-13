@@ -329,7 +329,7 @@ pub trait FarmLogicModule:
         let xmex_staker_fee = &minted_token.amount - &treasury_fee;
         // treasury
         self.send_tokens_non_zero(
-            &self.fee_collector(FEE_TREASURY_ID).get(),
+            &self.fee_address(FEE_TREASURY_ID).get(),
             &minted_token.token_identifier,
             minted_token.token_nonce,
             &treasury_fee,
