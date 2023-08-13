@@ -1,5 +1,6 @@
 {
     "*": {
-        "address-devnet": "erd1qqqqqqqqqqqqqpgqr84kxmdqhqx5p04cr4f5dzkl8dvspe93dfysk0vamj"
+        "address-devnet": "erd1qqqqqqqqqqqqqpgqr84kxmdqhqx5p04cr4f5dzkl8dvspe93dfysk0vamj",
+        "address-testnet": "erd1qqqqqqqqqqqqqpgqhlkh5xw37f2z8ygsqa9vc2lc8zv09k3zdfysf3ytzt"
     }
 }

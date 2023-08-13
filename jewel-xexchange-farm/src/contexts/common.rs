@@ -32,6 +32,7 @@ pub struct BaseContext<M: ManagedTypeApi> {
     pub energy_factory_address: ManagedAddress<M>,
     pub fees_collector_sc_address: ManagedAddress<M>,
     pub locked_token_wrapper_sc_address: ManagedAddress<M>,
+    pub energy_update_sc_address: ManagedAddress<M>,
 
     pub wrapped_farm_token: TokenIdentifier<M>,
     pub unstake_farm_token: TokenIdentifier<M>,

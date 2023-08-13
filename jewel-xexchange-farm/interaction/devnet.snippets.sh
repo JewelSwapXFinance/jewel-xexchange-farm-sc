@@ -38,11 +38,3 @@ upgrade() {
     --metadata-payable-by-sc \
     --arguments ${ENERGY_FACTORY_ADDRESS_HEX} ${FEE_COLLECTOR_ADDRESS_HEX} ${LOCKED_TOKEN_WRAPPER_ADDRESS_HEX} ${ENERGY_UPDATE_ADDRESS_HEX} ${EXIT_PENALTY_PERCENT}
 }
-
-getWrappedLockedTokenId() {
-    mxpy --verbose contract query ${ADDRESS} --proxy=${PROXY} --function="getWrappedLockedTokenId"
-}
-
-getLockOptions() {
-    mxpy --verbose contract query ${ADDRESS} --proxy=${PROXY} --function="getLockOptions"
-}
