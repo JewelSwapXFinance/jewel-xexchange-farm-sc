@@ -7,6 +7,22 @@ use farm::{
 
 use crate::contexts::*;
 
+mod xexchange_farm_proxy {
+    use super::*;
+
+    #[multiversx_sc::proxy]
+    pub trait XexchangeFarmProxy {
+        #[view(getFarmTokenId)]
+        #[storage_mapper("farm_token_id")]
+        fn farm_token(&self) -> NonFungibleTokenMapper;
+
+        #[view(getFarmTokenSupply)]
+        #[storage_mapper("farm_token_supply")]
+        fn farm_token_supply(&self) -> SingleValueMapper<BigUint>;
+    }
+}
+
+
 #[multiversx_sc::module]
 pub trait FarmInteractorModule:
     utils::UtilsModule
@@ -148,4 +164,18 @@ pub trait FarmInteractorModule:
 
     #[proxy]
     fn farm_proxy(&self, sc_address: ManagedAddress) -> farm_with_locked_rewards::Proxy<Self::Api>;
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////
+    
+    #[view(getFarmTokenId)]
+    fn get_farm_token(&self, farm_address: &ManagedAddress) -> TokenIdentifier {
+        let farm_token_id = self.xexchange_farm_contract(farm_address.clone())
+            .farm_token()
+            .execute_on_dest_context();
+        self.require_valid_token_id(&farm_token_id);
+        farm_token_id
+    }
+
+    #[proxy]
+    fn xexchange_farm_contract(&self, sc_address: ManagedAddress) -> xexchange_farm_proxy::Proxy<Self::Api>;
 }

@@ -187,13 +187,6 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
         farming_token_id
     }
 
-    #[view(getFarmTokenId)]
-    fn get_farm_token(&self, farm_address: &ManagedAddress) -> TokenIdentifier {
-        let farm_token_id = self.farm_token_id().get_from_address(farm_address);
-        self.require_valid_token_id(&farm_token_id);
-        farm_token_id
-    }
-
     /// We use the division_safety_constant mapper as a way to access the value from each particular farm
     /// Because we do not actually save in the storage a certain value for each farm
     /// We should not have any performance penalty, as we read from the storage only once
@@ -213,9 +206,6 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     }
 
     // for read
-    #[storage_mapper("farm_token_id")]
-    fn farm_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
-
     #[storage_mapper("farming_token_id")]
     fn farming_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
 

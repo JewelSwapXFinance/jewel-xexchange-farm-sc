@@ -36,10 +36,10 @@ multiversx_sc_wasm_adapter::endpoints! {
         setMinDepositValues
         getFarmState
         getFarmingTokenId
-        getFarmTokenId
         getDivisionSafetyConstant
         getMinimumFarmingEpoch
         getLockOptions
+        getFarmTokenId
         extendLockPeriod
         mintJwlmex
         getInternalLockedTokens
