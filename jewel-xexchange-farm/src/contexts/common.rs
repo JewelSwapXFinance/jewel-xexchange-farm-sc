@@ -52,4 +52,8 @@ pub struct FarmContext<M: ManagedTypeApi> {
     pub minimum_farming_epochs: Epoch,
     
     pub farm_state: FarmState<M>,
+
+    pub pair_address: ManagedAddress<M>,
+    pub min_deposit_base_token: TokenIdentifier<M>,
+    pub min_deposit_base_amount: BigUint<M>,
 }

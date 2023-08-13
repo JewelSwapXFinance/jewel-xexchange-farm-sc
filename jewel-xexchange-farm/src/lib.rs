@@ -97,6 +97,10 @@ pub trait JewelXexchangeFarmContract:
                 minimum_farming_epochs: self.get_minimum_farming_epochs(&farm_addr),
 
                 farm_state: self.farm_state(&farm_addr).get(),
+
+                pair_address: self.pair_address(&farm_addr).get(),   // swap pool
+                min_deposit_base_token: self.min_deposit_base_token(&farm_addr).get(),
+                min_deposit_base_amount: self.min_deposit_base_amount(&farm_addr).get(),
             })
             .collect::<ManagedVec<Self::Api, FarmContext<Self::Api>>>()
     }
