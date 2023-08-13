@@ -1,6 +1,7 @@
 multiversx_sc::imports!();
 multiversx_sc::derive_imports!();
 
+use pair::config::MAX_PERCENTAGE;
 use common_structs::Epoch;
 
 use crate::errors::*;
