@@ -134,14 +134,14 @@ pub trait FarmLogicModule:
         let token_attributes: WrappedFarmTokenAttributes<Self::Api> =
             self.get_token_attributes(&payment.token_identifier, payment.token_nonce);
         let farm_address = token_attributes.farm_address;
-
+        
         let mut farm_state_mapper = self.farm_state(&farm_address);
         require!(!farm_state_mapper.is_empty(), ERROR_FARM_DOES_NOT_EXIST);
 
         let (_, user_rewards) = self
             .claim_and_compute_user_rewards(&payment, &farm_address, &mut farm_state_mapper)
             .into_tuple();
-
+        
         let new_farm_state = farm_state_mapper.get();
         let new_attributes = WrappedFarmTokenAttributes {
             farm_address,
@@ -279,10 +279,11 @@ pub trait FarmLogicModule:
             farm_state.farm_token_nonce,
             farm_state.farm_staked_value.clone(),
         );
+        
         let claim_rewards_result =
             self.call_farm_claim(farm_address.clone(), current_farm_position);
         let (new_farm_token, farm_rewards) = claim_rewards_result.into_tuple();
-
+        
         self.update_farm_after_claim(
             &farm_state,
             farm_state_mapper,
@@ -290,6 +291,13 @@ pub trait FarmLogicModule:
             farm_rewards,
             &division_safety_constant,
         );
+
+        let total_rewards = self.compute_user_rewards_payment(
+            farm_state_mapper,
+            payment,
+            &division_safety_constant,
+        );
+        farm_state_mapper.update(|config| config.reward_reserve -= &total_rewards.amount);
 
         // The contract uses MetaESDTs for user positions, and only these need to be burned
         // Empty simulated payments are used to claim rewards and have an up-to-date farm state, for proper user position computations
@@ -300,13 +308,7 @@ pub trait FarmLogicModule:
                 &payment.amount,
             );
         }
-        let total_rewards = self.compute_user_rewards_payment(
-            farm_state_mapper,
-            payment,
-            &division_safety_constant,
-        );
-        farm_state_mapper.update(|config| config.reward_reserve -= &total_rewards.amount);
-
+        
         // apply fee
         let user_rewards = self.apply_fee(total_rewards);
 

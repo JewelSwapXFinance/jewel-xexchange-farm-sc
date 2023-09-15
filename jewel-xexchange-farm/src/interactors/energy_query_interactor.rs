@@ -62,9 +62,11 @@ pub trait EnergyQueryInteractorModule:
     }
 
     fn get_locked_token_id(&self) -> TokenIdentifier {
-        self.read_raw_storage_from_energy_factory(ManagedBuffer::new_from_bytes(
+        let token_id: TokenIdentifier = self.read_raw_storage_from_energy_factory(ManagedBuffer::new_from_bytes(
             LOCKED_TOKEN_ID_STORAGE_KEY,
-        ))
+        ));
+        self.require_valid_token_id(&token_id);
+        token_id
     }
 
     fn read_energy_from_factory<T: TopDecode>(&self, user: &ManagedAddress) -> T {

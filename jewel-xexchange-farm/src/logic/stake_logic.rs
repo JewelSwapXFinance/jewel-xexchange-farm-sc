@@ -1,6 +1,6 @@
 multiversx_sc::imports!();
 
-use crate::errors::{ERROR_BAD_PAYMENT_TOKENS};
+use crate::errors::ERROR_BAD_PAYMENT_TOKENS;
 
 #[multiversx_sc::module]
 pub trait StakeLogicModule:
