@@ -1,0 +1,9 @@
+[package]
+name = "common-errors"
+version = "0.1.0"
+authors = [ "Ice <icegriffin1122@gmail.com>",]
+edition = "2018"
+publish = false
+
+[lib]
+path = "src/lib.rs"

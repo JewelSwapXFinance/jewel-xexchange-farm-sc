@@ -1,11 +1,11 @@
 multiversx_sc::imports!();
 
-use common_structs::PaymentsVec;
-use farm::{
-    base_functions::ClaimRewardsResultType, EnterFarmResultType, ExitFarmWithPartialPosResultType,
-};
+pub type DoubleMultiPayment<M> = MultiValue2<EsdtTokenPayment<M>, EsdtTokenPayment<M>>;
+pub type ClaimRewardsResultType<M> = DoubleMultiPayment<M>;
+pub type EnterFarmResultType<M> = DoubleMultiPayment<M>;
+pub type ExitFarmWithPartialPosResultType<M> = MultiValue3<EsdtTokenPayment<M>, EsdtTokenPayment<M>, EsdtTokenPayment<M>>;
 
-use crate::contexts::*;
+use crate::contexts::common::{PaymentsVec, FarmState};
 
 mod xexchange_farm_proxy {
     use super::*;
@@ -22,18 +22,47 @@ mod xexchange_farm_proxy {
     }
 }
 
+mod farm_with_locked_rewards_proxy {
+    use super::*;
+
+    #[multiversx_sc::proxy]
+    pub trait FarmWithLockedRewardsProxy {
+        #[payable("*")]
+        #[endpoint(enterFarm)]
+        fn enter_farm_endpoint(
+            &self,
+            opt_orig_caller: OptionalValue<ManagedAddress>,
+        ) -> EnterFarmResultType<Self::Api>;
+
+        #[payable("*")]
+        #[endpoint(claimRewards)]
+        fn claim_rewards_endpoint(
+            &self,
+            opt_orig_caller: OptionalValue<ManagedAddress>,
+        ) -> ClaimRewardsResultType<Self::Api>;
+
+        #[payable("*")]
+        #[endpoint(exitFarm)]
+        fn exit_farm_endpoint(
+            &self,
+            exit_amount: BigUint,
+            opt_orig_caller: OptionalValue<ManagedAddress>,
+        ) -> ExitFarmWithPartialPosResultType<Self::Api>;
+    }
+}
+
 
 #[multiversx_sc::module]
 pub trait FarmInteractorModule:
-    utils::UtilsModule
-    + permissions_module::PermissionsModule
-    + energy_query::EnergyQueryModule
-    // + lkmex_transfer::energy_transfer::EnergyTransferModule
-    // + legacy_token_decode_module::LegacyTokenDecodeModule
-    // + wrapped_token::WrappedTokenModule
-    // + simple_lock::token_attributes::TokenAttributesModule
+    // utils::UtilsModule
+    // + permissions_module::PermissionsModule
+    // + energy_query::EnergyQueryModule
+    permissions_module::PermissionsModule
+    + state_module::StateModule
+    + utils_module::UtilsModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
+    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
 {
     fn call_enter_farm(
@@ -41,7 +70,7 @@ pub trait FarmInteractorModule:
         farm_address: ManagedAddress,
         farming_tokens: PaymentsVec<Self::Api>,
     ) -> EnterFarmResultType<Self::Api> {
-        self.farm_proxy(farm_address)
+        self.farm_with_locked_rewards_proxy(farm_address)
             .enter_farm_endpoint(OptionalValue::<ManagedAddress>::None)
             .with_multi_token_transfer(farming_tokens)
             .execute_on_dest_context()
@@ -52,7 +81,7 @@ pub trait FarmInteractorModule:
         farm_address: ManagedAddress,
         farm_tokens: EsdtTokenPayment,
     ) -> ExitFarmWithPartialPosResultType<Self::Api> {
-        self.farm_proxy(farm_address)
+        self.farm_with_locked_rewards_proxy(farm_address)
             .exit_farm_endpoint(
                 farm_tokens.amount.clone(),
                 OptionalValue::<ManagedAddress>::None,
@@ -66,7 +95,7 @@ pub trait FarmInteractorModule:
         farm_addr: ManagedAddress,
         farm_token: EsdtTokenPayment,
     ) -> ClaimRewardsResultType<Self::Api> {
-        self.farm_proxy(farm_addr)
+        self.farm_with_locked_rewards_proxy(farm_addr)
             .claim_rewards_endpoint(OptionalValue::<ManagedAddress>::None)
             .with_esdt_transfer(farm_token)
             .execute_on_dest_context()
@@ -163,7 +192,7 @@ pub trait FarmInteractorModule:
     }
 
     #[proxy]
-    fn farm_proxy(&self, sc_address: ManagedAddress) -> farm_with_locked_rewards::Proxy<Self::Api>;
+    fn farm_with_locked_rewards_proxy(&self, sc_address: ManagedAddress) -> farm_with_locked_rewards_proxy::Proxy<Self::Api>;
 
     /////////////////////////////////////////////////////////////////////////////////////////////////
     

@@ -1,17 +1,29 @@
 multiversx_sc::imports!();
 
-use common_structs::PaymentsVec;
+use crate::{constants::FEE_TREASURY_ID, contexts::common::PaymentsVec};
 
-use crate::constants::FEE_TREASURY_ID;
+mod fee_collector_proxy {
+    use super::*;
+
+    #[multiversx_sc::proxy]
+    pub trait FeeCollectorProxy {
+        #[endpoint(claimRewards)]
+        fn claim_rewards(
+            &self,
+            opt_original_caller: OptionalValue<ManagedAddress>,
+        ) -> PaymentsVec<Self::Api>;
+    }
+}
 
 #[multiversx_sc::module]
 pub trait FeesCollectorLogicModule:
-    utils::UtilsModule
-    + token_send::TokenSendModule
-    + permissions_module::PermissionsModule
-    + energy_query::EnergyQueryModule
+    permissions_module::PermissionsModule
+    + state_module::StateModule
+    + utils_module::UtilsModule
+    + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
+    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
     + crate::logic::locked_token_logic::LockedTokenLogicModule
@@ -43,13 +55,13 @@ pub trait FeesCollectorLogicModule:
 
     fn call_fees_collector_claim(&self) -> PaymentsVec<Self::Api> {
         let sc_address = self.fees_collector_sc_address().get();
-        self.fees_collector_proxy(sc_address)
+        self.fees_collector_contract(sc_address)
             .claim_rewards(OptionalValue::<ManagedAddress>::None)
             .execute_on_dest_context()
     }
 
     #[proxy]
-    fn fees_collector_proxy(&self, sc_address: ManagedAddress) -> fees_collector::Proxy<Self::Api>;
+    fn fees_collector_contract(&self, sc_address: ManagedAddress) -> fee_collector_proxy::Proxy<Self::Api>;
 
     #[storage_mapper("feesCollectorScAddress")]
     fn fees_collector_sc_address(&self) -> SingleValueMapper<ManagedAddress>;

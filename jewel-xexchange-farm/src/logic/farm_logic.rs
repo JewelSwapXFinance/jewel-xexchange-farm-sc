@@ -1,5 +1,6 @@
 multiversx_sc::imports!();
 
+use crate::contexts::common::PaymentsVec;
 use crate::contexts::pair_context::PairContext;
 use crate::errors::{
     ERROR_BAD_PAYMENT_TOKENS,
@@ -9,20 +10,20 @@ use crate::errors::{
 };
 use crate::common::{FarmState, UnstakeFarmAttributes, WrappedFarmTokenAttributes};
 use crate::constants::*;
-use common_structs::PaymentsVec;
-use pair::config::MAX_PERCENTAGE;
 
 pub type ClaimRewardsResultType<BigUint> =
     MultiValue2<EsdtTokenPayment<BigUint>, EsdtTokenPayment<BigUint>>;
 
 #[multiversx_sc::module]
 pub trait FarmLogicModule:
-    energy_query::EnergyQueryModule
-    + token_send::TokenSendModule
-    + utils::UtilsModule
-    + permissions_module::PermissionsModule
+    // energy_query::EnergyQueryModule
+    permissions_module::PermissionsModule
+    + state_module::StateModule
+    + utils_module::UtilsModule
+    + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
+    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::farm_interactor::FarmInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule

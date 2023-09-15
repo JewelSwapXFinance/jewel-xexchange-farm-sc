@@ -1,0 +1,21 @@
+[package]
+name = "state-module"
+version = "0.1.0"
+authors = [ "Ice <icegriffin1122@gmail.com>",]
+edition = "2018"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies.common-errors]
+path = "../../common-errors"
+
+[dependencies.permissions-module]
+path = "../permissions-module"
+
+[dependencies.common-types]
+path = "../../common-types"
+
+[dependencies.multiversx-sc]
+version = "0.43.2"

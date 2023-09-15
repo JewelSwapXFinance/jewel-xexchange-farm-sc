@@ -1,12 +1,25 @@
 multiversx_sc::imports!();
 
-use energy_update::ProxyTrait as _;
+mod energy_update_proxy {
+    use super::*;
+
+    #[multiversx_sc::proxy]
+    pub trait EnergyUpdateProxy {
+        #[endpoint(updateFarmsEnergyForUser)]
+        fn update_farms_energy_for_user(
+            &self,
+            user: ManagedAddress,
+            farm_addresses: MultiValueEncoded<ManagedAddress>,
+        );
+    }
+}
 
 #[multiversx_sc::module]
 pub trait EnergyUpdateInteractorModule:
     crate::jxf_config::JxfConfigModule
-    + utils::UtilsModule
     + permissions_module::PermissionsModule
+    + state_module::StateModule
+    + utils_module::UtilsModule
 {
     fn update_farms_energy(&self) {
         let energy_update_sc_address = self.energy_update_sc_address().get();
@@ -23,8 +36,5 @@ pub trait EnergyUpdateInteractorModule:
     fn energy_update_proxy(
         &self,
         sc_address: ManagedAddress,
-    ) -> energy_update::Proxy<Self::Api>;
-
-    #[storage_mapper("energy_update_sc_address")]
-    fn energy_update_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
+    ) -> energy_update_proxy::Proxy<Self::Api>;
 }

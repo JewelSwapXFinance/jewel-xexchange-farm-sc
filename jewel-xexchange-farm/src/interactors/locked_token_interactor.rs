@@ -1,13 +1,64 @@
-multiversx_sc::imports!();
+use crate::contexts::common::{Epoch, PaymentsVec};
 
-use common_structs::{Epoch, PaymentsVec};
-use energy_factory::{token_merging::ProxyTrait as _, ProxyTrait as _, lock_options::AllLockOptions};
-use locked_token_wrapper::{wrapped_token::ProxyTrait as _};
+multiversx_sc::imports!();
+multiversx_sc::derive_imports!();
+
+#[derive(TypeAbi, TopEncode, TopDecode, NestedEncode, NestedDecode, Clone, Copy, Default)]
+pub struct LockOption {
+    pub lock_epochs: Epoch,
+    pub penalty_start_percentage: u64,
+}
+
+pub const MAX_LOCK_OPTIONS: usize = 10;
+pub type AllLockOptions = ArrayVec<LockOption, MAX_LOCK_OPTIONS>;
+
+mod locked_token_wrapper_proxy {
+    use super::*;
+
+    #[multiversx_sc::proxy]
+    pub trait LockedTokenWrapperProxy {
+        #[payable("*")]
+        #[endpoint(wrapLockedToken)]
+        fn wrap_locked_token_endpoint(&self) -> EsdtTokenPayment;
+
+        #[payable("*")]
+        #[endpoint(unwrapLockedToken)]
+        fn unwrap_locked_token_endpoint(&self) -> EsdtTokenPayment;
+
+        #[view(getWrappedTokenId)]
+        fn wrapped_token(&self) -> NonFungibleTokenMapper;
+    }
+}
+
+mod energy_factory_proxy {
+    use super::*;
+
+    #[multiversx_sc::proxy]
+    pub trait EnergyFactoryProxy {
+        #[payable("*")]
+        #[endpoint(lockTokens)]
+        fn lock_tokens_endpoint(
+            &self,
+            lock_epochs: Epoch,
+            opt_destination: OptionalValue<ManagedAddress>,
+        ) -> EsdtTokenPayment;
+
+        #[payable("*")]
+        #[endpoint(mergeTokens)]
+        fn merge_tokens_endpoint(
+            &self,
+            opt_original_caller: OptionalValue<ManagedAddress>,
+        ) -> EsdtTokenPayment;
+    }
+}
 
 #[multiversx_sc::module]
 pub trait LockedTokenInteractorModule:
-    energy_query::EnergyQueryModule
-    + utils::UtilsModule
+    permissions_module::PermissionsModule
+    + state_module::StateModule
+    + utils_module::UtilsModule
+    + crate::jxf_config::JxfConfigModule
+    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
 {
     fn lock_tokens(&self, payment: EsdtTokenPayment, epoch: Epoch) -> EsdtTokenPayment {
         let energy_factory_address = self.energy_factory_address().get();
@@ -65,7 +116,13 @@ pub trait LockedTokenInteractorModule:
     fn locked_token_wrapper_proxy(
         &self,
         sc_address: ManagedAddress,
-    ) -> locked_token_wrapper::Proxy<Self::Api>;
+    ) -> locked_token_wrapper_proxy::Proxy<Self::Api>;
+
+    #[proxy]
+    fn energy_factory_proxy(
+        &self,
+        sc_address: ManagedAddress,
+    ) -> energy_factory_proxy::Proxy<Self::Api>;
 
     #[storage_mapper("lockedTokenWrapperScAddress")]
     fn locked_token_wrapper_sc_address(&self) -> SingleValueMapper<ManagedAddress>;

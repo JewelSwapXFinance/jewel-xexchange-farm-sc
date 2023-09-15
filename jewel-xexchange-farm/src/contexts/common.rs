@@ -1,7 +1,16 @@
-use common_structs::{Epoch, Nonce};
+use super::locked_token_types::{UnlockSchedule, LockedAssetTokenAttributesEx, LockedAssetTokenAttributes};
 
 multiversx_sc::imports!();
 multiversx_sc::derive_imports!();
+
+pub type Nonce = u64;
+pub type Epoch = u64;
+pub type Week = usize;
+pub type Percent = u64;
+pub type PaymentsVec<M> = ManagedVec<M, EsdtTokenPayment<M>>;
+pub type UnlockPeriod<M> = UnlockSchedule<M>;
+pub type OldLockedTokenAttributes<M> = LockedAssetTokenAttributesEx<M>;
+pub type InitialOldLockedTokenAttributes<M> = LockedAssetTokenAttributes<M>;
 
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]
 pub struct FarmState<M: ManagedTypeApi> {

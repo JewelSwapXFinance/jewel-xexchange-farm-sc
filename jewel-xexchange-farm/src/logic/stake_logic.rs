@@ -4,9 +4,10 @@ use crate::errors::{ERROR_BAD_PAYMENT_TOKENS};
 
 #[multiversx_sc::module]
 pub trait StakeLogicModule:
-    utils::UtilsModule
-    + permissions_module::PermissionsModule
-    + token_send::TokenSendModule
+    permissions_module::PermissionsModule
+    + state_module::StateModule
+    + utils_module::UtilsModule
+    + send_tokens_module::SendTokensModule
     + crate::jxf_config::JxfConfigModule
 {
     #[payable("*")]

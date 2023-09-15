@@ -1,5 +1,6 @@
-use common_structs::Epoch;
+use crate::contexts::common::Epoch;
 
+pub const MAX_PERCENTAGE: u64 = 100_000;
 pub const DEFAULT_NUM_DECIMALS: usize = 18;
 pub const DEFAULT_LOCK_EPOCHS: Epoch = 1440; // 4 years - max lock
 

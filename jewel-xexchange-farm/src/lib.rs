@@ -10,21 +10,17 @@ pub mod jxf_config;
 pub mod constants;
 
 use constants::FEE_COLLECTOR_COUNT;
-use contexts::*;
-use permissions_module::Permissions;
+use contexts::{*, common::{BaseContext, FarmContext}};
 
 #[multiversx_sc::contract]
 pub trait JewelXexchangeFarmContract:
-    utils::UtilsModule
-    + permissions_module::PermissionsModule
-    + energy_query::EnergyQueryModule
-    // + lkmex_transfer::energy_transfer::EnergyTransferModule
-    // + legacy_token_decode_module::LegacyTokenDecodeModule
-    // + locked_token_wrapper::wrapped_token::WrappedTokenModule
-    // + simple_lock::token_attributes::TokenAttributesModule
-    + token_send::TokenSendModule
+    permissions_module::PermissionsModule
+    + state_module::StateModule
+    + utils_module::UtilsModule
+    + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + jxf_config::JxfConfigModule
+    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + interactors::locked_token_interactor::LockedTokenInteractorModule
     + interactors::farm_interactor::FarmInteractorModule
     + interactors::energy_update_interactor::EnergyUpdateInteractorModule
@@ -55,9 +51,6 @@ pub trait JewelXexchangeFarmContract:
             .set_if_empty(locked_token_wrapper_sc_address);
         self.energy_update_sc_address()
             .set_if_empty(energy_update_sc_address);
-
-        let caller = self.blockchain().get_caller();
-        self.add_permissions(caller, Permissions::OWNER);
     }
 
     #[view(viewBaseContext)]

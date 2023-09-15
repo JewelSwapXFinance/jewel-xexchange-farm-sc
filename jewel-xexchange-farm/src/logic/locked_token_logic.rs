@@ -1,17 +1,18 @@
 multiversx_sc::imports!();
 
-use common_structs::PaymentsVec;
-
+use crate::contexts::common::PaymentsVec;
 use crate::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND};
 use crate::constants::DEFAULT_LOCK_EPOCHS;
 
 #[multiversx_sc::module]
 pub trait LockedTokenLogicModule:
-    utils::UtilsModule
-    + permissions_module::PermissionsModule
-    + energy_query::EnergyQueryModule
+    permissions_module::PermissionsModule
+    + state_module::StateModule
+    + utils_module::UtilsModule
+    + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::jxf_config::JxfConfigModule
+    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
 {

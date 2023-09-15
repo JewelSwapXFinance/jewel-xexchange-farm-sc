@@ -1,23 +1,23 @@
 multiversx_sc::imports!();
 multiversx_sc::derive_imports!();
 
-use pair::config::MAX_PERCENTAGE;
-use common_structs::Epoch;
-
+use crate::contexts::common::Epoch;
 use crate::errors::*;
 use crate::common::FarmState;
 use crate::constants::*;
 
 #[multiversx_sc::module]
 pub trait JxfConfigModule: // Jewel xExchange Farm Config
-    utils::UtilsModule
-    + permissions_module::PermissionsModule
+    permissions_module::PermissionsModule
+    + state_module::StateModule
+    + utils_module::UtilsModule
+    // + permissions_module::PermissionsModule
 {
     #[only_owner]
     #[payable("EGLD")]
     #[endpoint(registerWrappedFarmToken)]
     fn register_wrapped_farm_token(&self) {
-        let payment_amount = self.call_value().egld_value();
+        let payment_amount = self.call_value().egld_value().clone_value();
         self.wrapped_farm_token().issue_and_set_all_roles(
             EsdtTokenType::Meta,
             payment_amount,
@@ -32,7 +32,7 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[payable("EGLD")]
     #[endpoint(registerUnstakeFarmToken)]
     fn register_unstake_farm_token(&self) {
-        let payment_amount = self.call_value().egld_value();
+        let payment_amount = self.call_value().egld_value().clone_value();
         self.unstake_farm_token().issue_and_set_all_roles(
             EsdtTokenType::Meta,
             payment_amount,
@@ -47,7 +47,7 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[payable("EGLD")]
     #[endpoint(registerJwlmexToken)]
     fn register_jwlmex_token(&self) {
-        let payment_amount = self.call_value().egld_value();
+        let payment_amount = self.call_value().egld_value().clone_value();
         self.jwlmex_token().issue_and_set_all_roles(
             payment_amount,
             ManagedBuffer::from(JWLMEX_TOKEN_NAME),
@@ -61,7 +61,7 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
     #[payable("EGLD")]
     #[endpoint(registerSjwlmexToken)]
     fn register_sjwlmex_token(&self) {
-        let payment_amount = self.call_value().egld_value();
+        let payment_amount = self.call_value().egld_value().clone_value();
         self.sjwlmex_token().issue_and_set_all_roles(
             payment_amount,
             ManagedBuffer::from(SJWLMEX_TOKEN_NAME),
@@ -217,6 +217,13 @@ pub trait JxfConfigModule: // Jewel xExchange Farm Config
 
     #[storage_mapper("lpFarmAddress")]
     fn lp_farm_address(&self) -> SingleValueMapper<ManagedAddress>;
+
+    //
+    #[storage_mapper("energy_update_sc_address")]
+    fn energy_update_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
+
+    #[storage_mapper("energy_factory_address")]
+    fn energy_factory_address(&self) -> SingleValueMapper<ManagedAddress>;
 
     // storages
     #[storage_mapper("wrappedFarmTokenId")]

@@ -5,12 +5,15 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           32
+// Endpoints:                           37
 // Async Callback:                       1
-// Total number of exported functions:  34
+// Total number of exported functions:  39
 
 #![no_std]
-#![feature(alloc_error_handler, lang_items)]
+
+// Configuration that works with rustc < 1.73.0.
+// TODO: Recommended rustc version: 1.73.0 or newer.
+#![feature(lang_items)]
 
 multiversx_sc_wasm_adapter::allocator!();
 multiversx_sc_wasm_adapter::panic_handler!();
@@ -18,38 +21,45 @@ multiversx_sc_wasm_adapter::panic_handler!();
 multiversx_sc_wasm_adapter::endpoints! {
     jewel_xexchange_farm
     (
-        viewBaseContext
-        viewFarms
-        addAdmin
-        removeAdmin
-        updateOwnerOrAdmin
-        getPermissions
-        setEnergyFactoryAddress
-        getEnergyFactoryAddress
-        registerWrappedFarmToken
-        registerUnstakeFarmToken
-        registerJwlmexToken
-        registerSjwlmexToken
-        setFeeDistribution
-        addFarms
-        removeFarms
-        setMinDepositValues
-        getFarmState
-        getFarmingTokenId
-        getDivisionSafetyConstant
-        getMinimumFarmingEpoch
-        getLockOptions
-        getFarmTokenId
-        extendLockPeriod
-        mintJwlmex
-        getInternalLockedTokens
-        enterFarm
-        claimUserRewards
-        unstakeFarm
-        unbondFarm
-        claimFeesCollectorRewards
-        deposit
-        withdraw
-        callBack
+        init => init
+        viewBaseContext => view_base_context
+        viewFarms => view_farms
+        addAdmins => add_admins_endpoint
+        removeAdmins => remove_admins_endpoint
+        isOwner => is_owner
+        isAdmin => is_admin
+        isOwnerOrAdmin => is_owner_or_admin
+        getOwnersAndAdmins => get_owners_and_admins
+        getAdmins => admins
+        setActive => set_active_endpoint
+        setInactive => set_inactive_endpoint
+        getState => state
+        registerWrappedFarmToken => register_wrapped_farm_token
+        registerUnstakeFarmToken => register_unstake_farm_token
+        registerJwlmexToken => register_jwlmex_token
+        registerSjwlmexToken => register_sjwlmex_token
+        setFeeDistribution => set_fee_distribution
+        addFarms => add_farms
+        removeFarms => remove_farms
+        setMinDepositValues => set_min_deposit_values
+        getFarmState => get_farm_state
+        getFarmingTokenId => get_farming_token
+        getDivisionSafetyConstant => get_division_safety_constant
+        getMinimumFarmingEpoch => get_minimum_farming_epochs
+        setEnergyFactoryAddress => set_energy_factory_address
+        getLockOptions => get_lock_options
+        getFarmTokenId => get_farm_token
+        extendLockPeriod => extend_lock_period
+        mintJwlmex => mint_jwlmex
+        getInternalLockedTokens => internal_locked_tokens
+        enterFarm => enter_farm_endpoint
+        claimUserRewards => claim_user_rewards
+        unstakeFarm => unstake_farm
+        unbondFarm => unbond_farm
+        claimFeesCollectorRewards => claim_fees_collector_rewards
+        deposit => deposit
+        withdraw => withdraw
     )
 }
+
+multiversx_sc_wasm_adapter::async_callback! { jewel_xexchange_farm }

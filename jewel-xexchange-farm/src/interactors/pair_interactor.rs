@@ -1,10 +1,16 @@
-use pair::{AddLiquidityResultType, RemoveLiquidityResultType, config::ProxyTrait as _};
-
 use crate::contexts::pair_context::PairContext;
 
 multiversx_sc::imports!();
 
 pub const MIN_AMOUNT_OUT: u32 = 1;
+
+pub type AddLiquidityResultType<BigUint> =
+    MultiValue3<EsdtTokenPayment<BigUint>, EsdtTokenPayment<BigUint>, EsdtTokenPayment<BigUint>>;
+
+pub type RemoveLiquidityResultType<BigUint> =
+    MultiValue2<EsdtTokenPayment<BigUint>, EsdtTokenPayment<BigUint>>;
+
+pub type SwapTokensFixedInputResultType<BigUint> = EsdtTokenPayment<BigUint>;
 
 pub struct PairAddLiqResult<M: ManagedTypeApi> {
     pub lp_tokens: EsdtTokenPayment<M>,
@@ -18,6 +24,43 @@ pub struct PairRemoveLiqResult<M: ManagedTypeApi> {
 }
 
 pub type PairTokenPayments<M> = PairRemoveLiqResult<M>;
+
+mod pair_proxy {
+    use super::*;
+
+    #[multiversx_sc::proxy]
+    pub trait PairProxy {
+        #[view(getReserve)]
+        fn pair_reserve(&self, token_id: &TokenIdentifier) -> SingleValueMapper<BigUint>;
+
+        #[view(getEquivalent)]
+        fn get_equivalent(&self, token_in: TokenIdentifier, amount_in: BigUint) -> BigUint;
+
+        #[payable("*")]
+        #[endpoint(swapTokensFixedInput)]
+        fn swap_tokens_fixed_input(
+            &self,
+            token_out: TokenIdentifier,
+            amount_out_min: BigUint,
+        ) -> SwapTokensFixedInputResultType<Self::Api>;
+
+        #[payable("*")]
+        #[endpoint(addLiquidity)]
+        fn add_liquidity(
+            &self,
+            first_token_amount_min: BigUint,
+            second_token_amount_min: BigUint,
+        ) -> AddLiquidityResultType<Self::Api>;
+
+        #[payable("*")]
+        #[endpoint(removeLiquidity)]
+        fn remove_liquidity(
+            &self,
+            first_token_amount_min: BigUint,
+            second_token_amount_min: BigUint,
+        ) -> RemoveLiquidityResultType<Self::Api>;
+    }
+}
 
 #[multiversx_sc::module]
 pub trait PairInteractorModule
@@ -184,5 +227,5 @@ pub trait PairInteractorModule
     }
 
     #[proxy]
-    fn pair_proxy(&self, sc_address: ManagedAddress) -> pair::Proxy<Self::Api>;
+    fn pair_proxy(&self, sc_address: ManagedAddress) -> pair_proxy::Proxy<Self::Api>;
 }
