@@ -152,8 +152,9 @@ pub trait FarmLogicModule:
             .nft_create(payment.amount, &new_attributes);
         let mut user_payments = ManagedVec::from_single_item(new_farm_token);
         if user_rewards.amount > 0 {
-            let wrapper_user_rewards = self.wrap_locked_token(user_rewards);
-            user_payments.push(wrapper_user_rewards);
+            // let wrapper_user_rewards = self.wrap_locked_token(user_rewards);
+            // user_payments.push(wrapper_user_rewards);
+            user_payments.push(user_rewards);
         }
         let caller = self.blockchain().get_caller();
         self.send().direct_multi(&caller, &user_payments);
