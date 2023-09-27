@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           37
+// Endpoints:                           38
 // Async Callback:                       1
-// Total number of exported functions:  39
+// Total number of exported functions:  40
 
 #![no_std]
 
@@ -23,6 +23,7 @@ multiversx_sc_wasm_adapter::endpoints! {
     (
         init => init
         viewBaseContext => view_base_context
+        viewFarm => view_farm
         viewFarms => view_farms
         addAdmins => add_admins_endpoint
         removeAdmins => remove_admins_endpoint

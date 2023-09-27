@@ -78,23 +78,36 @@ pub trait JewelXexchangeFarmContract:
         }
     }
 
+    #[view(viewFarm)]
+    fn view_farm(&self, farm_address: ManagedAddress) -> FarmContext<Self::Api> {
+        let pair_address = self.pair_address(&farm_address).get();
+        let pair_context = self.call_pair_get_context(&pair_address, &farm_address);
+        let mut pair_token_ids = ManagedVec::new();
+        pair_token_ids.push(pair_context.first_token_id.clone());
+        pair_token_ids.push(pair_context.second_token_id.clone());
+
+        FarmContext {
+            farm_token_id: self.get_farm_token(&farm_address),
+            farming_token_id: self.get_farming_token(&farm_address),
+            division_safety_constant: self.get_division_safety_constant(&farm_address),
+            minimum_farming_epochs: self.get_minimum_farming_epochs(&farm_address),
+
+            farm_state: self.farm_state(&farm_address).get(),
+
+            pair_address,   // swap pool
+            pair_token_ids,
+            min_deposit_base_token: self.min_deposit_base_token(&farm_address).get(),
+            min_deposit_base_amount: self.min_deposit_base_amount(&farm_address).get(),
+
+            farm_address,
+        }
+    }
+
     #[view(viewFarms)]
     fn view_farms(&self) -> ManagedVec<Self::Api, FarmContext<Self::Api>> {
         self.farm_addresses()
             .iter()
-            .map(|farm_addr| FarmContext {
-                farm_address: farm_addr.clone(),
-                farm_token_id: self.get_farm_token(&farm_addr),
-                farming_token_id: self.get_farming_token(&farm_addr),
-                division_safety_constant: self.get_division_safety_constant(&farm_addr),
-                minimum_farming_epochs: self.get_minimum_farming_epochs(&farm_addr),
-
-                farm_state: self.farm_state(&farm_addr).get(),
-
-                pair_address: self.pair_address(&farm_addr).get(),   // swap pool
-                min_deposit_base_token: self.min_deposit_base_token(&farm_addr).get(),
-                min_deposit_base_amount: self.min_deposit_base_amount(&farm_addr).get(),
-            })
+            .map(|farm_address| self.view_farm(farm_address))
             .collect::<ManagedVec<Self::Api, FarmContext<Self::Api>>>()
     }
 }
