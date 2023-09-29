@@ -12,7 +12,7 @@ pub mod constants;
 use constants::FEE_COLLECTOR_COUNT;
 use contexts::{*, common::{BaseContext, FarmContext, UserContext}};
 
-use crate::{contexts::common::WrappedFarmTokenAttributes, errors::{ERROR_FARM_DOES_NOT_EXIST, ERROR_BAD_PAYMENT_TOKENS}};
+use crate::{contexts::common::WrappedFarmTokenAttributes, errors::ERROR_FARM_DOES_NOT_EXIST};
 
 #[multiversx_sc::contract]
 pub trait JewelXexchangeFarmContract:
@@ -114,15 +114,21 @@ pub trait JewelXexchangeFarmContract:
     }
 
     #[view(viewUserContext)]
-    fn view_user_context(&self, user_address: ManagedAddress, payments_in: ManagedVec<EsdtTokenPayment>) -> UserContext<Self::Api> {
+    fn view_user_context(
+        &self,
+        user_address: ManagedAddress,
+        payments_in: ManagedVec<EsdtTokenPayment>,
+        token_attributes_vec: ManagedVec<WrappedFarmTokenAttributes<Self::Api>>
+    ) -> UserContext<Self::Api> {
+        require!(
+            payments_in.len() == token_attributes_vec.len(),
+            "Length of payments_in and token_attributes_vec not match"
+        );
+
+        let mut payments_in_iter = payments_in.iter();
         let mut user_rewards_vec = ManagedVec::new();
-        for payment_in in payments_in.iter() {
-            require!(
-                payment_in.token_identifier == self.wrapped_farm_token().get_token_id(),
-                ERROR_BAD_PAYMENT_TOKENS
-            );
-            let token_attributes: WrappedFarmTokenAttributes<Self::Api> =
-                self.get_token_attributes(&payment_in.token_identifier, payment_in.token_nonce);
+        for token_attributes in token_attributes_vec.iter() {
+            let payment_in = payments_in_iter.next().unwrap();
             let farm_address = token_attributes.farm_address;
             
             let mut farm_state_mapper = self.farm_state(&farm_address);

@@ -22,7 +22,7 @@ pub struct FarmState<M: ManagedTypeApi> {
     pub farm_rps: BigUint<M>,
 }
 
-#[derive(TypeAbi, TopEncode, TopDecode, Debug, PartialEq)]
+#[derive(TypeAbi, TopEncode, TopDecode, NestedDecode, NestedEncode, Debug, PartialEq, ManagedVecItem)]
 pub struct WrappedFarmTokenAttributes<M: ManagedTypeApi> {
     pub farm_address: ManagedAddress<M>,
     pub token_rps: BigUint<M>,
