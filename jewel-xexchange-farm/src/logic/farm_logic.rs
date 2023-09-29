@@ -157,7 +157,7 @@ pub trait FarmLogicModule:
             user_payments.push(user_rewards);
         }
         let caller = self.blockchain().get_caller();
-        self.send().direct_multi(&caller, &user_payments);
+        self.send_multiple_tokens_if_not_zero(&caller, &user_payments);
 
         user_payments
     }
@@ -202,7 +202,7 @@ pub trait FarmLogicModule:
             user_payments.push(user_rewards);
         }
         let caller = self.blockchain().get_caller();
-        self.send().direct_multi(&caller, &user_payments);
+        self.send_multiple_tokens_if_not_zero(&caller, &user_payments);
 
         user_payments
     }
@@ -251,14 +251,14 @@ pub trait FarmLogicModule:
         );
 
         // take fee from User's farm tokens
-        // self.apply_fee(&mut farming_tokens);
-
+        let wrapped_locked_rewards_payment = self.apply_fee(locked_rewards_payment);
+        
         let mut user_payments = ManagedVec::from_single_item(farming_tokens);
-        if locked_rewards_payment.amount > 0 {
-            user_payments.push(locked_rewards_payment);
+        if wrapped_locked_rewards_payment.amount > 0 {
+            user_payments.push(wrapped_locked_rewards_payment);
         }
         let caller = self.blockchain().get_caller();
-        self.send().direct_multi(&caller, &user_payments);
+        self.send_multiple_tokens_if_not_zero(&caller, &user_payments);
 
         user_payments
     }

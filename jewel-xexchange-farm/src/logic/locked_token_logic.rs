@@ -93,13 +93,20 @@ pub trait LockedTokenLogicModule:
     }
 
     fn do_mint_jwlmex(&self, locked_token_payment: EsdtTokenPayment) -> EsdtTokenPayment {
+        require!(
+            locked_token_payment.token_identifier == self.get_locked_token_id(),
+            "do_mint_jwlmex: Payment must be XMEX"
+        );
         let mint_amount = locked_token_payment.amount.clone();
-        self.internal_locked_tokens()
+
+        if mint_amount != 0 {
+            self.internal_locked_tokens()
             .update(|locked_tokens| locked_tokens.push(locked_token_payment));
-        self.locked_xmex_reserve().update(|v| *v += &mint_amount);
-        
-        self.jwlmex_token().mint(mint_amount.clone());
-        self.jwlmex_supply().update(|v| *v += &mint_amount);
+            self.locked_xmex_reserve().update(|v| *v += &mint_amount);
+            
+            self.jwlmex_token().mint(mint_amount.clone());
+            self.jwlmex_supply().update(|v| *v += &mint_amount);
+        }
 
         EsdtTokenPayment::new(
             self.jwlmex_token().get_token_id(),
