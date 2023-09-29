@@ -10,7 +10,9 @@ pub mod jxf_config;
 pub mod constants;
 
 use constants::FEE_COLLECTOR_COUNT;
-use contexts::{*, common::{BaseContext, FarmContext}};
+use contexts::{*, common::{BaseContext, FarmContext, UserContext}};
+
+use crate::{contexts::common::WrappedFarmTokenAttributes, errors::{ERROR_FARM_DOES_NOT_EXIST, ERROR_BAD_PAYMENT_TOKENS}};
 
 #[multiversx_sc::contract]
 pub trait JewelXexchangeFarmContract:
@@ -109,5 +111,34 @@ pub trait JewelXexchangeFarmContract:
             .iter()
             .map(|farm_address| self.view_farm(farm_address))
             .collect::<ManagedVec<Self::Api, FarmContext<Self::Api>>>()
+    }
+
+    #[view(viewUserContext)]
+    fn view_user_context(&self, user_address: ManagedAddress, payments_in: ManagedVec<EsdtTokenPayment>) -> UserContext<Self::Api> {
+        let mut user_rewards_vec = ManagedVec::new();
+        for payment_in in payments_in.iter() {
+            require!(
+                payment_in.token_identifier == self.wrapped_farm_token().get_token_id(),
+                ERROR_BAD_PAYMENT_TOKENS
+            );
+            let token_attributes: WrappedFarmTokenAttributes<Self::Api> =
+                self.get_token_attributes(&payment_in.token_identifier, payment_in.token_nonce);
+            let farm_address = token_attributes.farm_address;
+            
+            let mut farm_state_mapper = self.farm_state(&farm_address);
+            require!(!farm_state_mapper.is_empty(), ERROR_FARM_DOES_NOT_EXIST);
+    
+            let (_, user_rewards) = self
+                .claim_and_compute_user_rewards(&payment_in, &farm_address, &mut farm_state_mapper)
+                .into_tuple();
+
+            user_rewards_vec.push(user_rewards);
+        }
+        
+
+        UserContext {
+            rewards: user_rewards_vec,
+            user_address,
+        }
     }
 }

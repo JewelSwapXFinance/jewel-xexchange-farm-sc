@@ -67,3 +67,9 @@ pub struct FarmContext<M: ManagedTypeApi> {
     pub min_deposit_base_token: TokenIdentifier<M>,
     pub min_deposit_base_amount: BigUint<M>,
 }
+
+#[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]
+pub struct UserContext<M: ManagedTypeApi> {
+    pub user_address: ManagedAddress<M>,
+    pub rewards: ManagedVec<M, EsdtTokenPayment<M>>,
+}
