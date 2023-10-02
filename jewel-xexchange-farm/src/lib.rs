@@ -88,16 +88,26 @@ pub trait JewelXexchangeFarmContract:
         pair_token_ids.push(pair_context.first_token_id.clone());
         pair_token_ids.push(pair_context.second_token_id.clone());
 
+        let farm_state = self.farm_state(&farm_address).get();
+        let lp_token_amount = &farm_state.farm_staked_value + &farm_state.farm_unstaked_value;
+        let first_token_amount = &pair_context.first_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
+        let second_token_amount = &pair_context.second_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
+        let mut pair_token_amounts = ManagedVec::new();
+        pair_token_amounts.push(first_token_amount);
+        pair_token_amounts.push(second_token_amount);
+
         FarmContext {
             farm_token_id: self.get_farm_token(&farm_address),
             farming_token_id: self.get_farming_token(&farm_address),
             division_safety_constant: self.get_division_safety_constant(&farm_address),
             minimum_farming_epochs: self.get_minimum_farming_epochs(&farm_address),
 
-            farm_state: self.farm_state(&farm_address).get(),
+            farm_state,
 
             pair_address,   // swap pool
             pair_token_ids,
+            pair_token_amounts,
+            
             min_deposit_base_token: self.min_deposit_base_token(&farm_address).get(),
             min_deposit_base_amount: self.min_deposit_base_amount(&farm_address).get(),
 

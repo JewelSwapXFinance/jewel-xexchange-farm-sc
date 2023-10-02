@@ -64,6 +64,8 @@ pub struct FarmContext<M: ManagedTypeApi> {
 
     pub pair_address: ManagedAddress<M>,
     pub pair_token_ids: ManagedVec<M, TokenIdentifier<M>>,
+    pub pair_token_amounts: ManagedVec<M, BigUint<M>>,
+
     pub min_deposit_base_token: TokenIdentifier<M>,
     pub min_deposit_base_amount: BigUint<M>,
 }
