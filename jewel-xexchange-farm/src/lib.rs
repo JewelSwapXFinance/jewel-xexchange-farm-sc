@@ -107,7 +107,7 @@ pub trait JewelXexchangeFarmContract:
             pair_address,   // swap pool
             pair_token_ids,
             pair_token_amounts,
-            
+
             min_deposit_base_token: self.min_deposit_base_token(&farm_address).get(),
             min_deposit_base_amount: self.min_deposit_base_amount(&farm_address).get(),
 
@@ -144,9 +144,7 @@ pub trait JewelXexchangeFarmContract:
             let mut farm_state_mapper = self.farm_state(&farm_address);
             require!(!farm_state_mapper.is_empty(), ERROR_FARM_DOES_NOT_EXIST);
     
-            let (_, user_rewards) = self
-                .claim_and_compute_user_rewards(&payment_in, &farm_address, &mut farm_state_mapper)
-                .into_tuple();
+            let user_rewards = self.view_claim_and_compute_user_rewards(&payment_in, &farm_address, &mut farm_state_mapper);
 
             user_rewards_vec.push(user_rewards);
         }

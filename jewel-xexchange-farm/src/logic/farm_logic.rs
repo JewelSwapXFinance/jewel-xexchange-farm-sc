@@ -317,6 +317,49 @@ pub trait FarmLogicModule:
         (new_farm_token, user_rewards).into()
     }
 
+    fn view_claim_and_compute_user_rewards(
+        &self,
+        payment: &EsdtTokenPayment<Self::Api>,
+        farm_address: &ManagedAddress,
+        farm_state_mapper: &mut SingleValueMapper<FarmState<Self::Api>>,
+    ) -> EsdtTokenPayment {
+        let farm_state = farm_state_mapper.get();
+        if farm_state.farm_staked_value == 0 {
+            return payment.clone();
+        }
+
+        let division_safety_constant = self.get_division_safety_constant(farm_address);
+        let farm_token_id = self.get_farm_token(farm_address);
+        let current_farm_position = EsdtTokenPayment::new(
+            farm_token_id,
+            farm_state.farm_token_nonce,
+            farm_state.farm_staked_value.clone(),
+        );
+        
+        let claim_rewards_result =
+            self.call_farm_claim(farm_address.clone(), current_farm_position);
+        let (new_farm_token, farm_rewards) = claim_rewards_result.into_tuple();
+        
+        self.update_farm_after_claim(
+            &farm_state,
+            farm_state_mapper,
+            &new_farm_token,
+            farm_rewards,
+            &division_safety_constant,
+        );
+
+        let total_rewards = self.compute_user_rewards_payment(
+            farm_state_mapper,
+            payment,
+            &division_safety_constant,
+        );
+        
+        // apply fee
+        let user_rewards = self.apply_fee(total_rewards);
+
+        user_rewards
+    }
+
     fn apply_fee(&self, payment: EsdtTokenPayment) -> EsdtTokenPayment {
         let treasury_fee_percent = self.fee_percent(FEE_TREASURY_ID).get();
         let xmex_staker_fee_percent = self.fee_percent(FEE_SJWLXMEX_ID).get();
