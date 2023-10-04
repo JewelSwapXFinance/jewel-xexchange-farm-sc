@@ -73,5 +73,25 @@ pub struct FarmContext<M: ManagedTypeApi> {
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]
 pub struct UserContext<M: ManagedTypeApi> {
     pub user_address: ManagedAddress<M>,
-    pub rewards: ManagedVec<M, EsdtTokenPayment<M>>,
+    pub user_reward_amounts_vec: ManagedVec<M, BigUint<M>>,
+    pub pair_token_payments_vec: ManagedVec<M, ManagedVec<M, EsdtTokenPayment<M>>>,
+}
+
+#[derive(
+    ManagedVecItem,
+    TopEncode,
+    TopDecode,
+    NestedEncode,
+    NestedDecode,
+    TypeAbi,
+    Clone,
+    PartialEq,
+    Debug,
+)]
+pub struct FarmTokenAttributes<M: ManagedTypeApi> {
+    pub reward_per_share: BigUint<M>,
+    pub entering_epoch: Epoch,
+    pub compounded_reward: BigUint<M>,
+    pub current_farm_amount: BigUint<M>,
+    pub original_owner: ManagedAddress<M>,
 }

@@ -5,7 +5,7 @@ pub type ClaimRewardsResultType<M> = DoubleMultiPayment<M>;
 pub type EnterFarmResultType<M> = DoubleMultiPayment<M>;
 pub type ExitFarmWithPartialPosResultType<M> = MultiValue3<EsdtTokenPayment<M>, EsdtTokenPayment<M>, EsdtTokenPayment<M>>;
 
-use crate::contexts::common::{PaymentsVec, FarmState};
+use crate::contexts::common::{PaymentsVec, FarmState, FarmTokenAttributes};
 
 mod xexchange_farm_proxy {
     use super::*;
@@ -19,6 +19,14 @@ mod xexchange_farm_proxy {
         #[view(getFarmTokenSupply)]
         #[storage_mapper("farm_token_supply")]
         fn farm_token_supply(&self) -> SingleValueMapper<BigUint>;
+
+        #[view(calculateRewardsForGivenPosition)]
+        fn calculate_rewards_for_given_position(
+            &self,
+            user: ManagedAddress,
+            farm_token_amount: BigUint,
+            attributes: FarmTokenAttributes<Self::Api>,
+        ) -> BigUint;
     }
 }
 
@@ -173,8 +181,8 @@ pub trait FarmInteractorModule:
 
         farm_state.reward_token_nonce = new_rewards.token_nonce;
         farm_state.reward_reserve = new_rewards.amount;
-        farm_state.farm_rps += rps_increase;
 
+        farm_state.farm_rps += rps_increase;
         farm_state_mapper.set(farm_state);
     }
 
@@ -203,6 +211,18 @@ pub trait FarmInteractorModule:
             .execute_on_dest_context();
         self.require_valid_token_id(&farm_token_id);
         farm_token_id
+    }
+
+    fn calculate_rewards_for_given_position(
+        &self,
+        farm_address: &ManagedAddress,
+        user: ManagedAddress,
+        farm_token_amount: BigUint,
+        attributes: FarmTokenAttributes<Self::Api>,
+    ) -> BigUint {
+        self.xexchange_farm_contract(farm_address.clone())
+            .calculate_rewards_for_given_position(user, farm_token_amount, attributes)
+            .execute_on_dest_context()
     }
 
     #[proxy]
