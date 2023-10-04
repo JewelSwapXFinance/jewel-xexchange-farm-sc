@@ -145,6 +145,11 @@ pub trait JewelXexchangeFarmContract:
             let pair_address = self.pair_address(&farm_address).get();
             let pair_context = self.call_pair_get_context(&pair_address, &farm_address);
             let farm_state = self.farm_state(&farm_address).get();
+            require!(
+                !self.farm_state(&farm_address).is_empty(),
+                ERROR_FARM_DOES_NOT_EXIST
+            );
+
             let lp_token_amount = &farm_state.farm_staked_value + &farm_state.farm_unstaked_value;
             let first_token_amount = &pair_context.first_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
             let second_token_amount = &pair_context.second_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
@@ -152,12 +157,7 @@ pub trait JewelXexchangeFarmContract:
             pair_token_payments.push(EsdtTokenPayment::new(pair_context.first_token_id.clone(), 0, first_token_amount));
             pair_token_payments.push(EsdtTokenPayment::new(pair_context.second_token_id.clone(), 0, second_token_amount));
             pair_token_payments_vec.push(pair_token_payments);
-            
-            require!(
-                !self.farm_state(&farm_address).is_empty(),
-                ERROR_FARM_DOES_NOT_EXIST
-            );
-            let farm_state = self.farm_state(&farm_address).get();
+
             let farm_token_id = self.get_farm_token(&farm_address);
             let division_safety_constant = self.get_division_safety_constant(&farm_address);
 
@@ -168,26 +168,27 @@ pub trait JewelXexchangeFarmContract:
                 farm_state.farm_staked_value.clone(),
                 farm_token_attributes,
             );
-            let rps_increase = self.compute_farm_rps_increase(
-                &reward_amount,
-                &farm_state.farm_staked_value,
-                &division_safety_constant,
-            );
-            let new_rps = &farm_state.farm_rps + &rps_increase;
+            user_reward_amounts_vec.push(reward_amount)
+            // let rps_increase = self.compute_farm_rps_increase(
+            //     &reward_amount,
+            //     &farm_state.farm_staked_value,
+            //     &division_safety_constant,
+            // );
+            // let new_rps = &farm_state.farm_rps + &rps_increase;
             
-            let user_reward_amount = if payment_in.amount == 0u64 {
-                BigUint::zero()
-            } else {
-                let token_rps = token_attributes.token_rps;
-                if new_rps > token_rps {
-                    let rps_diff = &new_rps - &token_rps;
-                    &payment_in.amount * &rps_diff / division_safety_constant
-                } else {
-                    BigUint::zero()
-                }
-            };
+            // let user_reward_amount = if payment_in.amount == 0u64 {
+            //     BigUint::zero()
+            // } else {
+            //     let token_rps = token_attributes.token_rps;
+            //     if new_rps > token_rps {
+            //         let rps_diff = &new_rps - &token_rps;
+            //         &payment_in.amount * &rps_diff / division_safety_constant
+            //     } else {
+            //         BigUint::zero()
+            //     }
+            // };
             
-            user_reward_amounts_vec.push(user_reward_amount);
+            // user_reward_amounts_vec.push(user_reward_amount);
         }
 
         UserContext {
