@@ -11,8 +11,28 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
     permissions_module::PermissionsModule
     + state_module::StateModule
     + utils_module::UtilsModule
-    // + permissions_module::PermissionsModule
+    + crate::storage::StorageModule
 {
+    #[only_owner]
+    #[endpoint(initConfig)]
+    fn init_config(
+        &self,
+        energy_factory_address: ManagedAddress,
+        fees_collector_sc_address: ManagedAddress,
+        locked_token_wrapper_sc_address: ManagedAddress,
+        energy_update_sc_address: ManagedAddress,
+    ) {
+        self.require_sc_address(&energy_factory_address);
+        self.require_sc_address(&fees_collector_sc_address);
+        self.require_sc_address(&locked_token_wrapper_sc_address);
+        self.require_sc_address(&energy_update_sc_address);
+
+        self.energy_factory_address().set(&energy_factory_address);
+        self.fees_collector_sc_address().set(&fees_collector_sc_address);
+        self.locked_token_wrapper_sc_address().set(&locked_token_wrapper_sc_address);
+        self.energy_update_sc_address().set(&energy_update_sc_address);
+    }
+
     #[only_owner]
     #[payable("EGLD")]
     #[endpoint(registerWrappedFarmToken)]
@@ -204,79 +224,4 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
     fn get_minimum_farming_epochs(&self, farm_address: &ManagedAddress) -> Epoch {
         self.minimum_farming_epochs().get_from_address(farm_address)
     }
-
-    // for read
-    #[storage_mapper("farming_token_id")]
-    fn farming_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
-
-    #[storage_mapper("division_safety_constant")]
-    fn division_safety_constant(&self) -> SingleValueMapper<BigUint>;
-
-    #[storage_mapper("minimum_farming_epochs")]
-    fn minimum_farming_epochs(&self) -> SingleValueMapper<Epoch>;
-
-    #[storage_mapper("lpFarmAddress")]
-    fn lp_farm_address(&self) -> SingleValueMapper<ManagedAddress>;
-
-    //
-    #[storage_mapper("energy_update_sc_address")]
-    fn energy_update_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
-
-    #[storage_mapper("energy_factory_address")]
-    fn energy_factory_address(&self) -> SingleValueMapper<ManagedAddress>;
-
-    // storages
-    #[storage_mapper("wrappedFarmTokenId")]
-    fn wrapped_farm_token(&self) -> NonFungibleTokenMapper;
-
-    #[storage_mapper("unstakeFarmTokenId")]
-    fn unstake_farm_token(&self) -> NonFungibleTokenMapper;
-
-    #[storage_mapper("jwlmex_token")]
-    fn jwlmex_token(&self) -> FungibleTokenMapper;
-
-    #[storage_mapper("sjwlmex_token")]
-    fn sjwlmex_token(&self) -> FungibleTokenMapper;
-
-    //
-    #[storage_mapper("fee_percent")]
-    fn fee_percent(&self, id: usize) -> SingleValueMapper<u64>;
-
-    #[storage_mapper("fee_address")]
-    fn fee_address(&self, id: usize) -> SingleValueMapper<ManagedAddress>;
-
-    //
-    #[storage_mapper("farmState")]
-    fn farm_state(&self, farm_address: &ManagedAddress) -> SingleValueMapper<FarmState<Self::Api>>;
-
-    #[storage_mapper("pair_address")]
-    fn pair_address(&self, farm_address: &ManagedAddress) -> SingleValueMapper<ManagedAddress>;
-
-    #[storage_mapper("pending_first_token_amount")]
-    fn pending_first_token_amount(&self, farm_address: &ManagedAddress) -> SingleValueMapper<BigUint>;
-
-    #[storage_mapper("pending_second_token_amount")]
-    fn pending_second_token_amount(&self, farm_address: &ManagedAddress) -> SingleValueMapper<BigUint>;
-
-    #[storage_mapper("min_deposit_base_token")]
-    fn min_deposit_base_token(&self, farm_address: &ManagedAddress) -> SingleValueMapper<TokenIdentifier>;
-
-    #[storage_mapper("min_deposit_base_amount")]
-    fn min_deposit_base_amount(&self, farm_address: &ManagedAddress) -> SingleValueMapper<BigUint>;
-
-    #[storage_mapper("farm_addresses")]
-    fn farm_addresses(&self) -> UnorderedSetMapper<ManagedAddress>;
-
-    #[storage_mapper("locked_xmex_reserve")]
-    fn locked_xmex_reserve(&self) -> SingleValueMapper<BigUint>;
-
-    #[storage_mapper("jwlmex_supply")]
-    fn jwlmex_supply(&self) -> SingleValueMapper<BigUint>;
-
-    //
-    #[storage_mapper("jwlmex_pool_reserve")]
-    fn jwlmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
-
-    #[storage_mapper("sjwlmex_pool_reserve")]
-    fn sjwlmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
 }

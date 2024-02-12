@@ -5,9 +5,10 @@ multiversx_sc::imports!();
 pub mod contexts;
 pub mod interactors;
 pub mod logic;
-pub mod errors;
 pub mod config;
 pub mod constants;
+pub mod errors;
+pub mod storage;
 
 use constants::FEE_COLLECTOR_COUNT;
 use contexts::{*, common::{BaseContext, FarmContext, UserContext, FarmTokenAttributes}};
@@ -21,16 +22,17 @@ pub trait JewelXexchangeFarmContract:
     + utils_module::UtilsModule
     + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
-    + config::ConfigModule
+    + crate::storage::StorageModule
+    + crate::config::ConfigModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
-    + interactors::locked_token_interactor::LockedTokenInteractorModule
-    + interactors::farm_interactor::FarmInteractorModule
-    + interactors::energy_update_interactor::EnergyUpdateInteractorModule
-    + interactors::pair_interactor::PairInteractorModule
-    + logic::locked_token_logic::LockedTokenLogicModule
-    + logic::farm_logic::FarmLogicModule
-    + logic::fee_collector_logic::FeesCollectorLogicModule
-    + logic::stake_logic::StakeLogicModule
+    + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
+    + crate::interactors::farm_interactor::FarmInteractorModule
+    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
+    + crate::interactors::pair_interactor::PairInteractorModule
+    + crate::logic::locked_token_logic::LockedTokenLogicModule
+    + crate::logic::farm_logic::FarmLogicModule
+    + crate::logic::fee_collector_logic::FeesCollectorLogicModule
+    + crate::logic::stake_logic::StakeLogicModule
 {
     #[init]
     fn init(

@@ -22,7 +22,7 @@ pub trait FarmLogicModule:
     + utils_module::UtilsModule
     + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
-    + crate::config::ConfigModule
+    + crate::storage::StorageModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::farm_interactor::FarmInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule

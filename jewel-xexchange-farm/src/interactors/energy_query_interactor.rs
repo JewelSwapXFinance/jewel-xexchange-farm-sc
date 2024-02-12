@@ -12,19 +12,8 @@ pub trait EnergyQueryInteractorModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
     + utils_module::UtilsModule
-    + crate::config::ConfigModule
+    + crate::storage::StorageModule
 {
-    #[only_owner]
-    #[endpoint(setEnergyFactoryAddress)]
-    fn set_energy_factory_address(&self, sc_address: ManagedAddress) {
-        require!(
-            self.blockchain().is_smart_contract(&sc_address),
-            "Invalid address"
-        );
-
-        self.energy_factory_address().set(&sc_address);
-    }
-
     fn get_energy_amount(&self, user: &ManagedAddress) -> BigUint {
         let user_energy = self.get_energy_entry(user);
         user_energy.get_energy_amount()

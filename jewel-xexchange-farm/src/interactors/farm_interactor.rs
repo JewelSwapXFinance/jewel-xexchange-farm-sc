@@ -69,7 +69,7 @@ pub trait FarmInteractorModule:
     + state_module::StateModule
     + utils_module::UtilsModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
-    + crate::config::ConfigModule
+    crate::storage::StorageModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
 {

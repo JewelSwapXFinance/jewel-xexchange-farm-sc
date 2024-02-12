@@ -16,7 +16,7 @@ mod energy_update_proxy {
 
 #[multiversx_sc::module]
 pub trait EnergyUpdateInteractorModule:
-    crate::config::ConfigModule
+    crate::storage::StorageModule
     + permissions_module::PermissionsModule
     + state_module::StateModule
     + utils_module::UtilsModule
