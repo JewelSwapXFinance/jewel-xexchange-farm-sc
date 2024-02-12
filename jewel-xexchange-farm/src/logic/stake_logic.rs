@@ -8,7 +8,7 @@ pub trait StakeLogicModule:
     + state_module::StateModule
     + utils_module::UtilsModule
     + send_tokens_module::SendTokensModule
-    + crate::jxf_config::JxfConfigModule
+    + crate::config::ConfigModule
 {
     #[payable("*")]
     #[endpoint]

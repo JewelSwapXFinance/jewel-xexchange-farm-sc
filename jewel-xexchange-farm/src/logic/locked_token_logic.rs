@@ -11,7 +11,7 @@ pub trait LockedTokenLogicModule:
     + utils_module::UtilsModule
     + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
-    + crate::jxf_config::JxfConfigModule
+    + crate::config::ConfigModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule

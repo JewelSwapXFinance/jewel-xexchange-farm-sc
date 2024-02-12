@@ -12,7 +12,7 @@ pub trait EnergyQueryInteractorModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
     + utils_module::UtilsModule
-    + crate::jxf_config::JxfConfigModule
+    + crate::config::ConfigModule
 {
     #[only_owner]
     #[endpoint(setEnergyFactoryAddress)]

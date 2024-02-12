@@ -57,7 +57,7 @@ pub trait LockedTokenInteractorModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
     + utils_module::UtilsModule
-    + crate::jxf_config::JxfConfigModule
+    + crate::config::ConfigModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
 {
     fn lock_tokens(&self, payment: EsdtTokenPayment, epoch: Epoch) -> EsdtTokenPayment {

@@ -7,7 +7,7 @@ use crate::common::FarmState;
 use crate::constants::*;
 
 #[multiversx_sc::module]
-pub trait JxfConfigModule: // Jewel xExchange Farm Config
+pub trait ConfigModule: // Jewel xExchange Farm Config
     permissions_module::PermissionsModule
     + state_module::StateModule
     + utils_module::UtilsModule

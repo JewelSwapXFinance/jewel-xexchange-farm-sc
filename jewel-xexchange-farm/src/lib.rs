@@ -6,7 +6,7 @@ pub mod contexts;
 pub mod interactors;
 pub mod logic;
 pub mod errors;
-pub mod jxf_config;
+pub mod config;
 pub mod constants;
 
 use constants::FEE_COLLECTOR_COUNT;
@@ -21,7 +21,7 @@ pub trait JewelXexchangeFarmContract:
     + utils_module::UtilsModule
     + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
-    + jxf_config::JxfConfigModule
+    + config::ConfigModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + interactors::locked_token_interactor::LockedTokenInteractorModule
     + interactors::farm_interactor::FarmInteractorModule
