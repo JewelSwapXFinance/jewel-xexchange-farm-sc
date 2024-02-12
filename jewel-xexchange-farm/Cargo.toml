@@ -27,10 +27,10 @@ path = "../common/modules/send-tokens-module"
 path = "../common/modules/utils-module"
 
 [dependencies.multiversx-sc]
-version = "0.43.3"
+version = "0.47.4"
 
 [dependencies.multiversx-sc-modules]
-version = "0.43.3"
+version = "0.47.4"
 
 [dev-dependencies.multiversx-sc-scenario]
-version = "0.43.3"
+version = "0.47.4"

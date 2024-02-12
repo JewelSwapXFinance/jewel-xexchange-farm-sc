@@ -9,4 +9,4 @@ publish = false
 path = "src/lib.rs"
 
 [dependencies.multiversx-sc]
-version = "0.43.2"
+version = "0.47.4"
