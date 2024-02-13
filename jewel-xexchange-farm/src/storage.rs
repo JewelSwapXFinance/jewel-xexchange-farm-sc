@@ -1,3 +1,6 @@
+use crate::common::Epoch;
+use crate::common::FarmState;
+
 multiversx_sc::imports!();
 
 #[multiversx_sc::module]
@@ -22,6 +25,12 @@ pub trait StorageModule
 
     #[storage_mapper("energy_factory_address")]
     fn energy_factory_address(&self) -> SingleValueMapper<ManagedAddress>;
+
+    #[storage_mapper("feesCollectorScAddress")]
+    fn fees_collector_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
+
+    #[storage_mapper("lockedTokenWrapperScAddress")]
+    fn locked_token_wrapper_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
 
     // storages
     #[storage_mapper("wrappedFarmTokenId")]

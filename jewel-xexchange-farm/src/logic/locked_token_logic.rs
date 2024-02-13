@@ -8,7 +8,7 @@ use crate::constants::DEFAULT_LOCK_EPOCHS;
 pub trait LockedTokenLogicModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + utils_module::UtilsModule
+    + crate::utils::UtilsModule
     + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::storage::StorageModule

@@ -6,9 +6,9 @@ use crate::errors::ERROR_BAD_PAYMENT_TOKENS;
 pub trait StakeLogicModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + utils_module::UtilsModule
+    + crate::utils::UtilsModule
     + send_tokens_module::SendTokensModule
-    + crate::config::ConfigModule
+    + crate::storage::StorageModule
 {
     #[payable("*")]
     #[endpoint]

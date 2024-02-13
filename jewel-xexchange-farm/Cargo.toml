@@ -23,9 +23,6 @@ path = "../common/modules/state-module"
 [dependencies.send-tokens-module]
 path = "../common/modules/send-tokens-module"
 
-[dependencies.utils-module]
-path = "../common/modules/utils-module"
-
 [dependencies.multiversx-sc]
 version = "0.47.4"
 

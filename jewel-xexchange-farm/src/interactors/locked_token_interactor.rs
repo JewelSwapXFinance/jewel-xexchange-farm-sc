@@ -56,8 +56,8 @@ mod energy_factory_proxy {
 pub trait LockedTokenInteractorModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + utils_module::UtilsModule
-    crate::storage::StorageModule
+    + crate::utils::UtilsModule
+    + crate::storage::StorageModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
 {
     fn lock_tokens(&self, payment: EsdtTokenPayment, epoch: Epoch) -> EsdtTokenPayment {
@@ -123,7 +123,4 @@ pub trait LockedTokenInteractorModule:
         &self,
         sc_address: ManagedAddress,
     ) -> energy_factory_proxy::Proxy<Self::Api>;
-
-    #[storage_mapper("lockedTokenWrapperScAddress")]
-    fn locked_token_wrapper_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
 }

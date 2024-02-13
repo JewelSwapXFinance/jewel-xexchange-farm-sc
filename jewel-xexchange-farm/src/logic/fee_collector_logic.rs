@@ -19,7 +19,7 @@ mod fee_collector_proxy {
 pub trait FeesCollectorLogicModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + utils_module::UtilsModule
+    + crate::utils::UtilsModule
     + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::storage::StorageModule
@@ -62,7 +62,4 @@ pub trait FeesCollectorLogicModule:
 
     #[proxy]
     fn fees_collector_contract(&self, sc_address: ManagedAddress) -> fee_collector_proxy::Proxy<Self::Api>;
-
-    #[storage_mapper("feesCollectorScAddress")]
-    fn fees_collector_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
 }

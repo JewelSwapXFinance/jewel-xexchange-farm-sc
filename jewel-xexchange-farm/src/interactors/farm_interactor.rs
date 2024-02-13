@@ -67,9 +67,9 @@ pub trait FarmInteractorModule:
     // + energy_query::EnergyQueryModule
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + utils_module::UtilsModule
+    + crate::utils::UtilsModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
-    crate::storage::StorageModule
+    + crate::storage::StorageModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
 {
@@ -223,6 +223,31 @@ pub trait FarmInteractorModule:
         self.xexchange_farm_contract(farm_address.clone())
             .calculate_rewards_for_given_position(user, farm_token_amount, attributes)
             .execute_on_dest_context()
+    }
+
+    #[view(getFarmState)]
+    fn get_farm_state(&self, farm_address: &ManagedAddress) -> FarmState<Self::Api> {
+        let farm_state_mapper = self.farm_state(farm_address);
+        require!(!farm_state_mapper.is_empty(), "Farm does not exist");
+        farm_state_mapper.get()
+    }
+
+    /// We use the division_safety_constant mapper as a way to access the value from each particular farm
+    /// Because we do not actually save in the storage a certain value for each farm
+    /// We should not have any performance penalty, as we read from the storage only once
+    #[view(getDivisionSafetyConstant)]
+    fn get_division_safety_constant(&self, farm_address: &ManagedAddress) -> BigUint {
+        let division_safety_constant = self
+            .division_safety_constant()
+            .get_from_address(farm_address);
+        require!(division_safety_constant > 0, ERROR_DIVISION_CONSTANT_VALUE);
+        division_safety_constant
+    }
+
+    // We use the minimum_farming_epochs variable from the Farm SC, to have a clear alignment with the farm penalty period
+    #[view(getMinimumFarmingEpoch)]
+    fn get_minimum_farming_epochs(&self, farm_address: &ManagedAddress) -> Epoch {
+        self.minimum_farming_epochs().get_from_address(farm_address)
     }
 
     #[proxy]

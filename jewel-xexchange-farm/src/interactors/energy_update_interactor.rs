@@ -19,7 +19,7 @@ pub trait EnergyUpdateInteractorModule:
     crate::storage::StorageModule
     + permissions_module::PermissionsModule
     + state_module::StateModule
-    + utils_module::UtilsModule
+    + crate::utils::UtilsModule
 {
     fn update_farms_energy(&self) {
         let energy_update_sc_address = self.energy_update_sc_address().get();

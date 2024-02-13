@@ -10,7 +10,7 @@ use crate::constants::*;
 pub trait ConfigModule: // Jewel xExchange Farm Config
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + utils_module::UtilsModule
+    + crate::utils::UtilsModule
     + crate::storage::StorageModule
 {
     #[only_owner]
@@ -191,37 +191,5 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
         );
 
         token_info.decode_attributes()
-    }
-
-    #[view(getFarmState)]
-    fn get_farm_state(&self, farm_address: &ManagedAddress) -> FarmState<Self::Api> {
-        let farm_state_mapper = self.farm_state(farm_address);
-        require!(!farm_state_mapper.is_empty(), "Farm does not exist");
-        farm_state_mapper.get()
-    }
-
-    #[view(getFarmingTokenId)]
-    fn get_farming_token(&self, farm_address: &ManagedAddress) -> TokenIdentifier {
-        let farming_token_id = self.farming_token_id().get_from_address(farm_address);
-        self.require_valid_token_id(&farming_token_id);
-        farming_token_id
-    }
-
-    /// We use the division_safety_constant mapper as a way to access the value from each particular farm
-    /// Because we do not actually save in the storage a certain value for each farm
-    /// We should not have any performance penalty, as we read from the storage only once
-    #[view(getDivisionSafetyConstant)]
-    fn get_division_safety_constant(&self, farm_address: &ManagedAddress) -> BigUint {
-        let division_safety_constant = self
-            .division_safety_constant()
-            .get_from_address(farm_address);
-        require!(division_safety_constant > 0, ERROR_DIVISION_CONSTANT_VALUE);
-        division_safety_constant
-    }
-
-    // We use the minimum_farming_epochs variable from the Farm SC, to have a clear alignment with the farm penalty period
-    #[view(getMinimumFarmingEpoch)]
-    fn get_minimum_farming_epochs(&self, farm_address: &ManagedAddress) -> Epoch {
-        self.minimum_farming_epochs().get_from_address(farm_address)
     }
 }

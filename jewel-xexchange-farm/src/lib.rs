@@ -9,6 +9,7 @@ pub mod config;
 pub mod constants;
 pub mod errors;
 pub mod storage;
+pub mod utils;
 
 use constants::FEE_COLLECTOR_COUNT;
 use contexts::{*, common::{BaseContext, FarmContext, UserContext, FarmTokenAttributes}};
@@ -19,11 +20,11 @@ use crate::{contexts::common::WrappedFarmTokenAttributes, errors::ERROR_FARM_DOE
 pub trait JewelXexchangeFarmContract:
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + utils_module::UtilsModule
     + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::storage::StorageModule
     + crate::config::ConfigModule
+    + crate::utils::UtilsModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::farm_interactor::FarmInteractorModule
@@ -35,27 +36,10 @@ pub trait JewelXexchangeFarmContract:
     + crate::logic::stake_logic::StakeLogicModule
 {
     #[init]
-    fn init(
-        &self,
-        energy_factory_address: ManagedAddress,
-        fees_collector_sc_address: ManagedAddress,
-        locked_token_wrapper_sc_address: ManagedAddress,
-        energy_update_sc_address: ManagedAddress,
-    ) {
-        self.require_sc_address(&energy_factory_address);
-        self.require_sc_address(&fees_collector_sc_address);
-        self.require_sc_address(&locked_token_wrapper_sc_address);
-        self.require_sc_address(&energy_update_sc_address);
+    fn init(&self) {}
 
-        self.energy_factory_address()
-            .set_if_empty(energy_factory_address);
-        self.fees_collector_sc_address()
-            .set_if_empty(fees_collector_sc_address);
-        self.locked_token_wrapper_sc_address()
-            .set_if_empty(locked_token_wrapper_sc_address);
-        self.energy_update_sc_address()
-            .set_if_empty(energy_update_sc_address);
-    }
+    #[upgrade]
+    fn upgrade(&self) {}
 
     #[view(viewBaseContext)]
     fn view_base_context(&self) -> BaseContext<Self::Api> {
