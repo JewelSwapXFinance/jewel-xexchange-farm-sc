@@ -17,4 +17,18 @@ pub trait UtilsModule
     fn read_raw_storage<T: TopDecode>(&self, sc_address: &ManagedAddress, key: ManagedBuffer) -> T {
         self.storage_raw().read_from_address(sc_address, key)
     }
+
+    fn get_token_attributes<T: TopDecode>(
+        &self,
+        token_id: &TokenIdentifier,
+        token_nonce: u64,
+    ) -> T {
+        let token_info = self.blockchain().get_esdt_token_data(
+            &self.blockchain().get_sc_address(),
+            token_id,
+            token_nonce,
+        );
+
+        token_info.decode_attributes()
+    }
 }

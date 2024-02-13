@@ -64,7 +64,7 @@ pub trait LockedTokenInteractorModule:
         let energy_factory_address = self.energy_factory_address().get();
         self.energy_factory_proxy(energy_factory_address)
             .lock_tokens_endpoint(epoch, OptionalValue::<ManagedAddress>::None)
-            .with_egld_or_single_esdt_transfer(payment)
+            .with_esdt_transfer(payment)
             .execute_on_dest_context()
     }
 
@@ -108,7 +108,10 @@ pub trait LockedTokenInteractorModule:
 
     #[view(getLockOptions)]
     fn get_lock_options(&self) -> AllLockOptions {
-        self.read_raw_storage_from_energy_factory(ManagedBuffer::new_from_bytes(b"lockOptions"))
+        self.read_raw_storage(
+            &self.energy_factory_address().get(),
+            ManagedBuffer::new_from_bytes(b"lockOptions")
+        )
     }
 
     //

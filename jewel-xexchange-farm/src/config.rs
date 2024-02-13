@@ -1,7 +1,6 @@
 multiversx_sc::imports!();
 multiversx_sc::derive_imports!();
 
-use crate::contexts::common::Epoch;
 use crate::errors::*;
 use crate::common::FarmState;
 use crate::constants::*;
@@ -176,20 +175,5 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
             self.min_deposit_base_token(&farm_address).set(&min_deposit_base_token);
             self.min_deposit_base_amount(&farm_address).set(&min_deposit_base_amount);
         }
-    }
-
-    //
-    fn get_token_attributes<T: TopDecode>(
-        &self,
-        token_id: &TokenIdentifier,
-        token_nonce: u64,
-    ) -> T {
-        let token_info = self.blockchain().get_esdt_token_data(
-            &self.blockchain().get_sc_address(),
-            token_id,
-            token_nonce,
-        );
-
-        token_info.decode_attributes()
     }
 }

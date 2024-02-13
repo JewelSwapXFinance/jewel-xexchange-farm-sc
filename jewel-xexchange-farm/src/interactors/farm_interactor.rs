@@ -5,7 +5,7 @@ pub type ClaimRewardsResultType<M> = DoubleMultiPayment<M>;
 pub type EnterFarmResultType<M> = DoubleMultiPayment<M>;
 pub type ExitFarmWithPartialPosResultType<M> = MultiValue3<EsdtTokenPayment<M>, EsdtTokenPayment<M>, EsdtTokenPayment<M>>;
 
-use crate::contexts::common::{PaymentsVec, FarmState, FarmTokenAttributes};
+use crate::{common::Epoch, contexts::common::{FarmState, FarmTokenAttributes, PaymentsVec}, errors::ERROR_DIVISION_CONSTANT_VALUE};
 
 mod xexchange_farm_proxy {
     use super::*;
@@ -213,6 +213,16 @@ pub trait FarmInteractorModule:
         farm_token_id
     }
 
+    #[view(getFarmingTokenId)]
+    fn get_farming_token(&self, farm_address: &ManagedAddress) -> TokenIdentifier {
+        let farming_token_id = self.read_raw_storage(
+            farm_address,
+            ManagedBuffer::new_from_bytes(b"farming_token_id")
+        );
+        self.require_valid_token_id(&farming_token_id);
+        farming_token_id
+    }
+
     fn calculate_rewards_for_given_position(
         &self,
         farm_address: &ManagedAddress,
@@ -237,9 +247,10 @@ pub trait FarmInteractorModule:
     /// We should not have any performance penalty, as we read from the storage only once
     #[view(getDivisionSafetyConstant)]
     fn get_division_safety_constant(&self, farm_address: &ManagedAddress) -> BigUint {
-        let division_safety_constant = self
-            .division_safety_constant()
-            .get_from_address(farm_address);
+        let division_safety_constant = self.read_raw_storage(
+            farm_address,
+            ManagedBuffer::new_from_bytes(b"division_safety_constant")
+        );
         require!(division_safety_constant > 0, ERROR_DIVISION_CONSTANT_VALUE);
         division_safety_constant
     }
@@ -247,7 +258,10 @@ pub trait FarmInteractorModule:
     // We use the minimum_farming_epochs variable from the Farm SC, to have a clear alignment with the farm penalty period
     #[view(getMinimumFarmingEpoch)]
     fn get_minimum_farming_epochs(&self, farm_address: &ManagedAddress) -> Epoch {
-        self.minimum_farming_epochs().get_from_address(farm_address)
+        self.read_raw_storage(
+            farm_address,
+            ManagedBuffer::new_from_bytes(b"minimum_farming_epochs")
+        )
     }
 
     #[proxy]

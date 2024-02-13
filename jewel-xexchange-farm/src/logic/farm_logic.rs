@@ -19,9 +19,9 @@ pub trait FarmLogicModule:
     // energy_query::EnergyQueryModule
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + crate::utils::UtilsModule
     + send_tokens_module::SendTokensModule
     + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
+    + crate::utils::UtilsModule
     + crate::storage::StorageModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::farm_interactor::FarmInteractorModule
