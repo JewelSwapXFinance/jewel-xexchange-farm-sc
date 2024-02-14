@@ -1,6 +1,5 @@
 multiversx_sc::imports!();
 
-use crate::contexts::common::PaymentsVec;
 use crate::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND};
 use crate::constants::DEFAULT_LOCK_EPOCHS;
 
@@ -8,10 +7,9 @@ use crate::constants::DEFAULT_LOCK_EPOCHS;
 pub trait LockedTokenLogicModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + crate::utils::UtilsModule
     + send_tokens_module::SendTokensModule
-    + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::storage::StorageModule
+    + crate::utils::UtilsModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
@@ -37,6 +35,8 @@ pub trait LockedTokenLogicModule:
     /// It can also receive an optional nonce argument, to only extend the lock period of a single token
     #[endpoint(extendLockPeriod)]
     fn extend_lock_period(&self) {
+        self.require_active();
+
         let locked_tokens_mapper = self.internal_locked_tokens();
         require!(
             !locked_tokens_mapper.is_empty(),
@@ -63,6 +63,8 @@ pub trait LockedTokenLogicModule:
     #[payable("*")]
     #[endpoint(mintJwlmex)]
     fn mint_jwlmex(&self) {
+        self.require_active();
+
         let payments = self.call_value().all_esdt_transfers();
         let wrapped_locked_token_id = self.get_wrapped_locked_token_id();
 
@@ -121,8 +123,4 @@ pub trait LockedTokenLogicModule:
         let new_locked_token = self.do_extend_lock_period(merged_locked_token);
         self.internal_locked_tokens().set(ManagedVec::from_single_item(new_locked_token));
     }
-
-    #[view(getInternalLockedTokens)]
-    #[storage_mapper("internalLockedTokens")]
-    fn internal_locked_tokens(&self) -> SingleValueMapper<PaymentsVec<Self::Api>>;
 }

@@ -35,6 +35,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         setActive => set_active_endpoint
         setInactive => set_inactive_endpoint
         getState => state
+        getInternalLockedTokens => internal_locked_tokens
         initConfig => init_config
         registerWrappedFarmToken => register_wrapped_farm_token
         registerUnstakeFarmToken => register_unstake_farm_token
@@ -52,7 +53,6 @@ multiversx_sc_wasm_adapter::endpoints! {
         getMinimumFarmingEpoch => get_minimum_farming_epochs
         extendLockPeriod => extend_lock_period
         mintJwlmex => mint_jwlmex
-        getInternalLockedTokens => internal_locked_tokens
         enterFarm => enter_farm_endpoint
         claimUserRewards => claim_user_rewards
         unstakeFarm => unstake_farm

@@ -125,7 +125,7 @@ pub trait JewelXexchangeFarmContract:
         let mut user_reward_amounts_vec = ManagedVec::new();
         let mut pair_token_payments_vec = ManagedVec::new();
         for token_attributes in token_attributes_vec.iter() {
-            let payment_in = payments_in_iter.next().unwrap();
+            let _payment_in = payments_in_iter.next().unwrap();
             let farm_address = token_attributes.farm_address;
 
             let pair_address = self.pair_address(&farm_address).get();
@@ -145,7 +145,7 @@ pub trait JewelXexchangeFarmContract:
             pair_token_payments_vec.push(pair_token_payments);
 
             let farm_token_id = self.get_farm_token(&farm_address);
-            let division_safety_constant = self.get_division_safety_constant(&farm_address);
+            let _division_safety_constant = self.get_division_safety_constant(&farm_address);
 
             let farm_token_attributes: FarmTokenAttributes<Self::Api> = self.get_token_attributes(&farm_token_id, farm_state.farm_token_nonce);
             let reward_amount = self.calculate_rewards_for_given_position(

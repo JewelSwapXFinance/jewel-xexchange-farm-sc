@@ -62,14 +62,8 @@ mod farm_with_locked_rewards_proxy {
 
 #[multiversx_sc::module]
 pub trait FarmInteractorModule:
-    // utils::UtilsModule
-    // + permissions_module::PermissionsModule
-    // + energy_query::EnergyQueryModule
-    permissions_module::PermissionsModule
-    + state_module::StateModule
+    crate::storage::StorageModule
     + crate::utils::UtilsModule
-    + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
-    + crate::storage::StorageModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
 {

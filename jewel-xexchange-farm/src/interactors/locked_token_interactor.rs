@@ -54,10 +54,8 @@ mod energy_factory_proxy {
 
 #[multiversx_sc::module]
 pub trait LockedTokenInteractorModule:
-    permissions_module::PermissionsModule
-    + state_module::StateModule
+    crate::storage::StorageModule
     + crate::utils::UtilsModule
-    + crate::storage::StorageModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
 {
     fn lock_tokens(&self, payment: EsdtTokenPayment, epoch: Epoch) -> EsdtTokenPayment {

@@ -19,10 +19,9 @@ mod fee_collector_proxy {
 pub trait FeesCollectorLogicModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + crate::utils::UtilsModule
     + send_tokens_module::SendTokensModule
-    + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::storage::StorageModule
+    + crate::utils::UtilsModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
@@ -30,6 +29,8 @@ pub trait FeesCollectorLogicModule:
 {
     #[endpoint(claimFeesCollectorRewards)]
     fn claim_fees_collector_rewards(&self) -> ManagedVec<EsdtTokenPayment> {
+        self.require_active();
+
         let mut rewards = self.call_fees_collector_claim();
         let rewards_len = rewards.len();
         if rewards_len == 0 {

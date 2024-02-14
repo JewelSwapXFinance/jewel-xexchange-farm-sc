@@ -16,11 +16,9 @@ pub type ClaimRewardsResultType<BigUint> =
 
 #[multiversx_sc::module]
 pub trait FarmLogicModule:
-    // energy_query::EnergyQueryModule
     permissions_module::PermissionsModule
     + state_module::StateModule
     + send_tokens_module::SendTokensModule
-    + multiversx_sc_modules::default_issue_callbacks::DefaultIssueCallbacksModule
     + crate::utils::UtilsModule
     + crate::storage::StorageModule
     + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
@@ -33,6 +31,8 @@ pub trait FarmLogicModule:
     #[payable("*")]
     #[endpoint(enterFarm)]
     fn enter_farm_endpoint(&self, farm_address: ManagedAddress) -> EsdtTokenPayment {
+        self.require_active();
+
         let original_payments = self.call_value().all_esdt_transfers().clone();
 
         let mut farm_state_mapper = self.farm_state(&farm_address);
@@ -126,6 +126,8 @@ pub trait FarmLogicModule:
     #[payable("*")]
     #[endpoint(claimUserRewards)]
     fn claim_user_rewards(&self) -> PaymentsVec<Self::Api> {
+        self.require_active();
+
         let payment = self.call_value().single_esdt();
         require!(
             payment.token_identifier == self.wrapped_farm_token().get_token_id(),
@@ -165,6 +167,8 @@ pub trait FarmLogicModule:
     #[payable("*")]
     #[endpoint(unstakeFarm)]
     fn unstake_farm(&self) -> PaymentsVec<Self::Api> {
+        self.require_active();
+
         let payment = self.call_value().single_esdt();
         require!(
             payment.token_identifier == self.wrapped_farm_token().get_token_id(),
@@ -210,6 +214,8 @@ pub trait FarmLogicModule:
     #[payable("*")]
     #[endpoint(unbondFarm)]
     fn unbond_farm(&self) -> PaymentsVec<Self::Api> {
+        self.require_active();
+
         let payment = self.call_value().single_esdt();
         require!(
             payment.token_identifier == self.unstake_farm_token().get_token_id(),

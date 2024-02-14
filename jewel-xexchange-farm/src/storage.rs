@@ -1,5 +1,6 @@
 use crate::common::Epoch;
 use crate::common::FarmState;
+use crate::common::PaymentsVec;
 
 multiversx_sc::imports!();
 
@@ -86,4 +87,9 @@ pub trait StorageModule
 
     #[storage_mapper("sjwlmex_pool_reserve")]
     fn sjwlmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
+
+    //
+    #[view(getInternalLockedTokens)]
+    #[storage_mapper("internalLockedTokens")]
+    fn internal_locked_tokens(&self) -> SingleValueMapper<PaymentsVec<Self::Api>>;
 }
