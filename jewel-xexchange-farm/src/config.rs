@@ -133,13 +133,23 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
     ) {
         self.require_caller_has_owner_or_admin_permissions();
 
-        let farm_fti = self.get_farming_token(&farm_address);
-        let pair_lpti = self.call_pair_get_lp_token_id(&pair_address);
-        require!(
-            farm_fti == pair_lpti,
-            "add_farms: farm and pair do not have the same token. ({}, {})",
-            farm_fti, pair_lpti
-        );
+        // validation
+        {
+            let farm_fti = self.get_farming_token(&farm_address);
+            let pair_lpti = self.call_pair_get_lp_token_id(&pair_address);
+            require!(
+                farm_fti == pair_lpti,
+                "add_farms: farm and pair do not have the same token. ({}, {})",
+                farm_fti, pair_lpti
+            );
+            let pair_first_token_id = self.call_pair_get_first_token_id(&pair_address);
+            let pair_second_token_id = self.call_pair_get_second_token_id(&pair_address);
+            require!(
+                min_deposit_base_token == pair_first_token_id || min_deposit_base_token == pair_second_token_id,
+                "add_farms: Bad min_deposit_base_token. ({}, {}, {})",
+                min_deposit_base_token, pair_first_token_id,pair_second_token_id
+            );
+        }
 
         let farm_state_mapper = self.farm_state(&farm_address);
         require!(farm_state_mapper.is_empty(), ERROR_FARM_ALREADY_DEFINED);
