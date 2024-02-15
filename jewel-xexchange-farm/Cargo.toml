@@ -1,6 +1,6 @@
 [package]
 name = "jewel-xexchange-farm"
-version = "0.1.0"
+version = "0.1.1"
 authors = [ "Ice <icegriffin1122@gmail.com>",]
 edition = "2018"
 publish = false

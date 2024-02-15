@@ -11,6 +11,10 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
     + state_module::StateModule
     + crate::utils::UtilsModule
     + crate::storage::StorageModule
+    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
+    + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
+    + crate::interactors::farm_interactor::FarmInteractorModule
+    + crate::interactors::pair_interactor::PairInteractorModule
 {
     #[only_owner]
     #[endpoint(initConfig)]
@@ -119,8 +123,8 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
     }
 
     /// Endpoint that allows the owner or a trustworthy admin address to add a new farm
-    #[endpoint(addFarms)]
-    fn add_farms(
+    #[endpoint(addFarm)]
+    fn add_farm(
         &self,
         farm_address: ManagedAddress,   // farm
         pair_address: ManagedAddress,   // swap pool
@@ -128,6 +132,11 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
         min_deposit_base_amount: BigUint,
     ) {
         self.require_caller_has_owner_or_admin_permissions();
+
+        require!(
+            self.get_farm_token(&farm_address) == self.call_pair_get_first_token_id(&pair_address),
+            "add_farms: farm and pair do not have the same token"
+        );
 
         let farm_state_mapper = self.farm_state(&farm_address);
         require!(farm_state_mapper.is_empty(), ERROR_FARM_ALREADY_DEFINED);
@@ -150,18 +159,16 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
 
     /// Endpoint that allows the owner or a trustworthy admin address to remove a farm, if no funds were deposited
     /// It can be updated to have a more enforcing approach, by properly sending the funds back to the users, before removing the farm
-    #[endpoint(removeFarms)]
-    fn remove_farms(&self, farms: MultiValueEncoded<ManagedAddress>) {
+    #[endpoint(removeFarm)]
+    fn remove_farm(&self, farm_address: ManagedAddress) {
         self.require_caller_has_owner_or_admin_permissions();
 
-        for farm in farms {
-            let farm_state_mapper = self.farm_state(&farm);
-            require!(!farm_state_mapper.is_empty(), ERROR_FARM_DOES_NOT_EXIST);
-            let farm_state = farm_state_mapper.get();
-            require!(farm_state.farm_staked_value == 0, ERROR_FARM_HAS_FUNDS);
-            farm_state_mapper.clear();
-            self.farm_addresses().swap_remove(&farm);
-        }
+        let farm_state_mapper = self.farm_state(&farm_address);
+        require!(!farm_state_mapper.is_empty(), ERROR_FARM_DOES_NOT_EXIST);
+        let farm_state = farm_state_mapper.get();
+        require!(farm_state.farm_staked_value == 0, ERROR_FARM_HAS_FUNDS);
+        farm_state_mapper.clear();
+        self.farm_addresses().swap_remove(&farm_address);
     }
 
     #[endpoint(setMinDepositValues)]

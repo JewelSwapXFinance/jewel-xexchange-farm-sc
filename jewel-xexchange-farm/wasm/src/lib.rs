@@ -42,8 +42,8 @@ multiversx_sc_wasm_adapter::endpoints! {
         registerJwlmexToken => register_jwlmex_token
         registerSjwlmexToken => register_sjwlmex_token
         setFeeDistribution => set_fee_distribution
-        addFarms => add_farms
-        removeFarms => remove_farms
+        addFarm => add_farm
+        removeFarm => remove_farm
         setMinDepositValues => set_min_deposit_values
         getLockOptions => get_lock_options
         getFarmTokenId => get_farm_token
