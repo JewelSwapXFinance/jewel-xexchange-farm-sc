@@ -133,9 +133,12 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
     ) {
         self.require_caller_has_owner_or_admin_permissions();
 
+        let farm_fti = self.get_farming_token(&farm_address);
+        let pair_lpti = self.call_pair_get_lp_token_id(&pair_address);
         require!(
-            self.get_farm_token(&farm_address) == self.call_pair_get_first_token_id(&pair_address),
-            "add_farms: farm and pair do not have the same token"
+            farm_fti == pair_lpti,
+            "add_farms: farm and pair do not have the same token. ({}, {})",
+            farm_fti, pair_lpti
         );
 
         let farm_state_mapper = self.farm_state(&farm_address);
