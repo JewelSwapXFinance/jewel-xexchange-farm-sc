@@ -34,6 +34,7 @@ pub trait JewelXexchangeFarmContract:
     + crate::logic::farm_logic::FarmLogicModule
     + crate::logic::fee_collector_logic::FeesCollectorLogicModule
     + crate::logic::stake_logic::StakeLogicModule
+    + crate::logic::zap::ZapLogicModule
 {
     #[init]
     fn init(&self) {}
