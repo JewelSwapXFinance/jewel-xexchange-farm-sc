@@ -12,7 +12,7 @@ pub mod storage;
 pub mod utils;
 
 use constants::FEE_COLLECTOR_COUNT;
-use contexts::{*, common::{BaseContext, FarmContext, UserContext, FarmTokenAttributes}};
+use contexts::{*, common::{BaseContext, FarmContext, FarmTokenContext, FarmTokenAttributes}};
 
 use crate::{contexts::common::WrappedFarmTokenAttributes, errors::ERROR_FARM_DOES_NOT_EXIST};
 
@@ -110,23 +110,14 @@ pub trait JewelXexchangeFarmContract:
             .collect::<ManagedVec<Self::Api, FarmContext<Self::Api>>>()
     }
 
-    #[view(viewUserContext)]
-    fn view_user_context(
+    #[view(viewFarmTokenContext)]
+    fn view_farm_token_context(
         &self,
-        user_address: ManagedAddress,
-        payments_in: ManagedVec<EsdtTokenPayment>,
         token_attributes_vec: ManagedVec<WrappedFarmTokenAttributes<Self::Api>>
-    ) -> UserContext<Self::Api> {
-        require!(
-            payments_in.len() == token_attributes_vec.len(),
-            "Length of payments_in and token_attributes_vec not match"
-        );
-
-        let mut payments_in_iter = payments_in.iter();
+    ) -> FarmTokenContext<Self::Api> {
         let mut user_reward_amounts_vec = ManagedVec::new();
         let mut pair_token_payments_vec = ManagedVec::new();
         for token_attributes in token_attributes_vec.iter() {
-            let _payment_in = payments_in_iter.next().unwrap();
             let farm_address = token_attributes.farm_address;
 
             let pair_address = self.pair_address(&farm_address).get();
@@ -178,10 +169,9 @@ pub trait JewelXexchangeFarmContract:
             // user_reward_amounts_vec.push(user_reward_amount);
         }
 
-        UserContext {
+        FarmTokenContext {
             user_reward_amounts_vec,
             pair_token_payments_vec,
-            user_address,
         }
     }
 }

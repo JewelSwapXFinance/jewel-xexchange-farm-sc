@@ -24,7 +24,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         viewBaseContext => view_base_context
         viewFarm => view_farm
         viewFarms => view_farms
-        viewUserContext => view_user_context
+        viewFarmTokenContext => view_farm_token_context
         addAdmins => add_admins_endpoint
         removeAdmins => remove_admins_endpoint
         isOwner => is_owner
