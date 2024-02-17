@@ -297,7 +297,8 @@ pub trait FarmLogicModule:
 
         let total_rewards = self.compute_user_rewards_payment(
             farm_state_mapper,
-            payment,
+            &self.get_token_attributes(&payment.token_identifier, payment.token_nonce.clone()),
+            &payment.amount,
             &division_safety_constant,
         );
         farm_state_mapper.update(|config| config.reward_reserve -= &total_rewards.amount);
@@ -351,7 +352,8 @@ pub trait FarmLogicModule:
 
         let total_rewards = self.compute_user_rewards_payment(
             farm_state_mapper,
-            payment,
+            &self.get_token_attributes(&payment.token_identifier, payment.token_nonce.clone()),
+            &payment.amount,
             &division_safety_constant,
         );
         
@@ -389,25 +391,24 @@ pub trait FarmLogicModule:
 
     fn compute_user_rewards_payment(
         &self,
-        farm_state_mapper: &mut SingleValueMapper<FarmState<Self::Api>>,
-        payment: &EsdtTokenPayment,
+        farm_state_mapper: &SingleValueMapper<FarmState<Self::Api>>,
+        token_attributes: &WrappedFarmTokenAttributes<Self::Api>,
+        token_amount: &BigUint,
         division_safety_constant: &BigUint,
     ) -> EsdtTokenPayment {
         let farm_state = farm_state_mapper.get();
         let locked_token_id = self.get_locked_token_id();
-        if payment.amount == 0u64 {
+        if *token_amount== 0u64 {
             return EsdtTokenPayment::new(
                 locked_token_id,
                 farm_state.reward_token_nonce,
                 BigUint::zero(),
             );
         }
-        let token_attributes: WrappedFarmTokenAttributes<Self::Api> =
-            self.get_token_attributes(&payment.token_identifier, payment.token_nonce);
-        let token_rps = token_attributes.token_rps;
+        let token_rps = token_attributes.token_rps.clone();
         let reward = if farm_state.farm_rps > token_rps {
             let rps_diff = &farm_state.farm_rps - &token_rps;
-            &payment.amount * &rps_diff / division_safety_constant
+            token_amount * &rps_diff / division_safety_constant
         } else {
             BigUint::zero()
         };

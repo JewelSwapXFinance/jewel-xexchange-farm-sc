@@ -12,7 +12,7 @@ pub mod storage;
 pub mod utils;
 
 use constants::FEE_COLLECTOR_COUNT;
-use contexts::{*, common::{BaseContext, FarmContext, FarmTokenContext, FarmTokenAttributes}};
+use contexts::{*, common::{BaseContext, FarmContext, FarmTokenContext}};
 
 use crate::{contexts::common::WrappedFarmTokenAttributes, errors::ERROR_FARM_DOES_NOT_EXIST};
 
@@ -113,12 +113,15 @@ pub trait JewelXexchangeFarmContract:
     #[view(viewFarmTokenContext)]
     fn view_farm_token_context(
         &self,
-        token_attributes_vec: ManagedVec<WrappedFarmTokenAttributes<Self::Api>>
+        token_attributes_vec: ManagedVec<WrappedFarmTokenAttributes<Self::Api>>,
+        token_amounts: ManagedVec<BigUint>,
     ) -> FarmTokenContext<Self::Api> {
+        let mut token_amounts_iter = token_amounts.iter();
         let mut user_reward_amounts_vec = ManagedVec::new();
         let mut pair_token_payments_vec = ManagedVec::new();
         for token_attributes in token_attributes_vec.iter() {
-            let farm_address = token_attributes.farm_address;
+            let token_amount = token_amounts_iter.next().unwrap();
+            let farm_address = token_attributes.farm_address.clone();
 
             let pair_address = self.pair_address(&farm_address).get();
             let pair_context = self.call_pair_get_context(&pair_address, &farm_address);
@@ -136,16 +139,14 @@ pub trait JewelXexchangeFarmContract:
             pair_token_payments.push(EsdtTokenPayment::new(pair_context.second_token_id.clone(), 0, second_token_amount));
             pair_token_payments_vec.push(pair_token_payments);
 
-            let farm_token_id = self.get_farm_token(&farm_address);
-            let _division_safety_constant = self.get_division_safety_constant(&farm_address);
+            let division_safety_constant = self.get_division_safety_constant(&farm_address);
 
-            let farm_token_attributes: FarmTokenAttributes<Self::Api> = self.get_token_attributes(&farm_token_id, farm_state.farm_token_nonce);
-            let reward_amount = self.calculate_rewards_for_given_position(
-                &farm_address,
-                self.blockchain().get_sc_address(),
-                farm_state.farm_staked_value.clone(),
-                farm_token_attributes,
-            );
+            let reward_amount = self.compute_user_rewards_payment(
+                &self.farm_state(&farm_address),
+                &token_attributes,
+                &token_amount,
+                &division_safety_constant ,
+            ).amount;
             user_reward_amounts_vec.push(reward_amount)
             // let rps_increase = self.compute_farm_rps_increase(
             //     &reward_amount,
