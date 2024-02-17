@@ -102,8 +102,10 @@ pub trait LockedTokenLogicModule:
         let mint_amount = locked_token_payment.amount.clone();
 
         if mint_amount != 0 {
-            self.internal_locked_tokens()
-            .update(|locked_tokens| locked_tokens.push(locked_token_payment));
+            // merge
+            self.internal_locked_tokens().update(|locked_tokens| locked_tokens.push(locked_token_payment));
+            self.merge_internal_locked_tokens();
+
             self.locked_xmex_reserve().update(|v| *v += &mint_amount);
             
             self.jwlmex_token().mint(mint_amount.clone());
@@ -122,5 +124,11 @@ pub trait LockedTokenLogicModule:
         let merged_locked_token = self.merge_locked_tokens(old_locked_tokens);
         let new_locked_token = self.do_extend_lock_period(merged_locked_token);
         self.internal_locked_tokens().set(ManagedVec::from_single_item(new_locked_token));
+    }
+
+    fn merge_internal_locked_tokens(&self) {
+        let old_locked_tokens = self.internal_locked_tokens().get();
+        let merged_locked_token = self.merge_locked_tokens(old_locked_tokens);
+        self.internal_locked_tokens().set(ManagedVec::from_single_item(merged_locked_token));
     }
 }
