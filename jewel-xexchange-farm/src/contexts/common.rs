@@ -68,6 +68,9 @@ pub struct FarmContext<M: ManagedTypeApi> {
 
     pub min_deposit_base_token: TokenIdentifier<M>,
     pub min_deposit_base_amount: BigUint<M>,
+
+    pub pending_first_token_amount: BigUint<M>,
+    pub pending_second_token_amount: BigUint<M>,
 }
 
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]

@@ -98,6 +98,9 @@ pub trait JewelXexchangeFarmContract:
             min_deposit_base_token: self.min_deposit_base_token(&farm_address).get(),
             min_deposit_base_amount: self.min_deposit_base_amount(&farm_address).get(),
 
+            pending_first_token_amount: self.pending_first_token_amount(&farm_address).get(),
+            pending_second_token_amount: self.pending_second_token_amount(&farm_address).get(),
+
             farm_address,
         }
     }
