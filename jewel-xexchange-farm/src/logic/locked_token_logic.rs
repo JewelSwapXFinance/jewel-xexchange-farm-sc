@@ -128,6 +128,7 @@ pub trait LockedTokenLogicModule:
 
     fn merge_internal_locked_tokens(&self) {
         let old_locked_tokens = self.internal_locked_tokens().get();
+        if old_locked_tokens.len() <= 0 { return; }
         let merged_locked_token = self.merge_locked_tokens(old_locked_tokens);
         self.internal_locked_tokens().set(ManagedVec::from_single_item(merged_locked_token));
     }

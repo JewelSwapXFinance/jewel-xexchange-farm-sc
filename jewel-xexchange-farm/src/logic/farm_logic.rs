@@ -380,7 +380,17 @@ pub trait FarmLogicModule:
             &treasury_fee,
         );
         // JWLXMEX/SJWLMEX staker pool
-        self.jwlmex_pool_reserve().update(|v| *v += &xmex_staker_fee);
+        if self.sjwlmex_pool_reserve().get() == 0 { // if staking pool is empty
+            self.send_tokens_non_zero(
+                &self.fee_address(FEE_TREASURY_ID).get(),
+                &minted_payment.token_identifier,
+                minted_payment.token_nonce,
+                &xmex_staker_fee,
+            );
+        } else {
+            self.jwlmex_pool_reserve().update(|v| *v += &xmex_staker_fee);
+        }
+        
         
         EsdtTokenPayment::new(
             minted_payment.token_identifier,
