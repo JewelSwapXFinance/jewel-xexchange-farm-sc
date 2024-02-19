@@ -12,7 +12,7 @@ pub trait StakeLogicModule:
 {
     #[payable("*")]
     #[endpoint]
-    fn deposit(&self) -> EsdtTokenPayment {
+    fn stake(&self) -> EsdtTokenPayment {
         let caller = self.blockchain().get_caller();
         let payment = self.call_value().single_esdt();
         require!(
@@ -38,7 +38,7 @@ pub trait StakeLogicModule:
 
     #[payable("*")]
     #[endpoint]
-    fn withdraw(&self) -> EsdtTokenPayment {
+    fn unstake(&self) -> EsdtTokenPayment {
         let caller = self.blockchain().get_caller();
         let payment = self.call_value().single_esdt();
         require!(

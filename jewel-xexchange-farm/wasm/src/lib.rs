@@ -58,8 +58,8 @@ multiversx_sc_wasm_adapter::endpoints! {
         unstakeFarm => unstake_farm
         unbondFarm => unbond_farm
         claimFeesCollectorRewards => claim_fees_collector_rewards
-        deposit => deposit
-        withdraw => withdraw
+        stake => stake
+        unstake => unstake
     )
 }
 
