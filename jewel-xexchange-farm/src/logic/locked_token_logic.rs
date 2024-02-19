@@ -61,8 +61,8 @@ pub trait LockedTokenLogicModule:
     }
 
     #[payable("*")]
-    #[endpoint(mintJwlmex)]
-    fn mint_jwlmex(&self) {
+    #[endpoint(mintJwlxmex)]
+    fn mint_jwlxmex(&self) {
         self.require_active();
 
         let payments = self.call_value().all_esdt_transfers();
@@ -82,8 +82,8 @@ pub trait LockedTokenLogicModule:
                 .update(|locked_tokens| locked_tokens.push(locked_token_payment));
         }
         
-        self.jwlmex_token().mint_and_send(&self.blockchain().get_caller(), new_xmex_amount.clone());
-        self.jwlmex_supply().update(|v| *v += &new_xmex_amount);
+        self.jwlxmex_token().mint_and_send(&self.blockchain().get_caller(), new_xmex_amount.clone());
+        self.jwlxmex_supply().update(|v| *v += &new_xmex_amount);
 
         self.locked_xmex_reserve().update(|v| *v += &new_xmex_amount);
 
@@ -94,10 +94,10 @@ pub trait LockedTokenLogicModule:
         self.update_farms_energy();
     }
 
-    fn do_mint_jwlmex(&self, locked_token_payment: EsdtTokenPayment) -> EsdtTokenPayment {
+    fn do_mint_jwlxmex(&self, locked_token_payment: EsdtTokenPayment) -> EsdtTokenPayment {
         require!(
             locked_token_payment.token_identifier == self.get_locked_token_id(),
-            "do_mint_jwlmex: Payment must be XMEX"
+            "do_mint_jwlxmex: Payment must be XMEX"
         );
         let mint_amount = locked_token_payment.amount.clone();
 
@@ -108,12 +108,12 @@ pub trait LockedTokenLogicModule:
 
             self.locked_xmex_reserve().update(|v| *v += &mint_amount);
             
-            self.jwlmex_token().mint(mint_amount.clone());
-            self.jwlmex_supply().update(|v| *v += &mint_amount);
+            self.jwlxmex_token().mint(mint_amount.clone());
+            self.jwlxmex_supply().update(|v| *v += &mint_amount);
         }
 
         EsdtTokenPayment::new(
-            self.jwlmex_token().get_token_id(),
+            self.jwlxmex_token().get_token_id(),
             0,
             mint_amount
         )

@@ -8,10 +8,10 @@ pub static WRAPPED_FARM_TOKEN_NAME: &[u8] = b"JewelWrappedFarm";
 pub static WRAPPED_FARM_TOKEN_TICKER: &[u8] = b"JWF";
 pub static UNSTAKE_FARM_TOKEN_NAME: &[u8] = b"JewelUnstakeFarm";
 pub static UNSTAKE_FARM_TOKEN_TICKER: &[u8] = b"JUF";
-pub static JWLMEX_TOKEN_NAME: &[u8] = b"JewelMEX";
-pub static JWLMEX_TOKEN_TICKER: &[u8] = b"JWLMEX";
-pub static SJWLMEX_TOKEN_NAME: &[u8] = b"StakedJewelMEX";
-pub static SJWLMEX_TOKEN_TICKER: &[u8] = b"SJWLMEX";
+pub static JWLXMEX_TOKEN_NAME: &[u8] = b"JewelXMEX";
+pub static JWLXMEX_TOKEN_TICKER: &[u8] = b"JWLXMEX";
+pub static SJWLXMEX_TOKEN_NAME: &[u8] = b"StakedJewelXMEX";
+pub static SJWLXMEX_TOKEN_TICKER: &[u8] = b"SJWLXMEX";
 
 pub const FEE_COLLECTOR_COUNT: usize = 2;
 pub const FEE_TREASURY_ID: usize = 0;

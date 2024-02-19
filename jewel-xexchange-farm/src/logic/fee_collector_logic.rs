@@ -41,9 +41,9 @@ pub trait FeesCollectorLogicModule:
         // locked token rewards, if any, are always in the last position
         let last_payment = rewards.get(rewards_len - 1);
         if last_payment.token_identifier == locked_token_id {
-            let jwlmex_payment = self.do_mint_jwlmex(last_payment);
+            let jwlxmex_payment = self.do_mint_jwlxmex(last_payment);
             rewards.remove(rewards_len - 1);
-            rewards.push(jwlmex_payment);
+            rewards.push(jwlxmex_payment);
         }
 
         self.send_multiple_tokens_if_not_zero(

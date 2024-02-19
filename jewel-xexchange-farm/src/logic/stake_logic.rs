@@ -16,24 +16,24 @@ pub trait StakeLogicModule:
         let caller = self.blockchain().get_caller();
         let payment = self.call_value().single_esdt();
         require!(
-            payment.token_identifier == self.jwlmex_token().get_token_id(),
+            payment.token_identifier == self.jwlxmex_token().get_token_id(),
             ERROR_BAD_PAYMENT_TOKENS,
         );
 
-        let jwlmex_pool_reserve = self.jwlmex_pool_reserve().get();
-        let sjwlmex_pool_reserve = self.sjwlmex_pool_reserve().get();
-        let mint_sjwlmex_amount = if sjwlmex_pool_reserve == 0 {
+        let jwlxmex_pool_reserve = self.jwlxmex_pool_reserve().get();
+        let sjwlxmex_pool_reserve = self.sjwlxmex_pool_reserve().get();
+        let mint_sjwlxmex_amount = if sjwlxmex_pool_reserve == 0 {
             payment.amount.clone()
         } else {
-            &payment.amount * &sjwlmex_pool_reserve / &jwlmex_pool_reserve
+            &payment.amount * &sjwlxmex_pool_reserve / &jwlxmex_pool_reserve
         };
 
         // mint
-        self.sjwlmex_token().mint_and_send(&caller, mint_sjwlmex_amount.clone());
-        self.jwlmex_pool_reserve().update(|v| *v += &payment.amount);
-        self.sjwlmex_pool_reserve().update(|v| *v += &mint_sjwlmex_amount);
+        self.sjwlxmex_token().mint_and_send(&caller, mint_sjwlxmex_amount.clone());
+        self.jwlxmex_pool_reserve().update(|v| *v += &payment.amount);
+        self.sjwlxmex_pool_reserve().update(|v| *v += &mint_sjwlxmex_amount);
 
-        EsdtTokenPayment::new(self.sjwlmex_token().get_token_id(), 0, mint_sjwlmex_amount)
+        EsdtTokenPayment::new(self.sjwlxmex_token().get_token_id(), 0, mint_sjwlxmex_amount)
     }
 
     #[payable("*")]
@@ -42,21 +42,21 @@ pub trait StakeLogicModule:
         let caller = self.blockchain().get_caller();
         let payment = self.call_value().single_esdt();
         require!(
-            payment.token_identifier == self.sjwlmex_token().get_token_id(),
+            payment.token_identifier == self.sjwlxmex_token().get_token_id(),
             ERROR_BAD_PAYMENT_TOKENS,
         );
 
-        let jwlmex_pool_reserve = self.jwlmex_pool_reserve().get();
-        let sjwlmex_pool_reserve = self.sjwlmex_pool_reserve().get();
-        let return_jwlmex_amount = &payment.amount * &jwlmex_pool_reserve / &sjwlmex_pool_reserve;
+        let jwlxmex_pool_reserve = self.jwlxmex_pool_reserve().get();
+        let sjwlxmex_pool_reserve = self.sjwlxmex_pool_reserve().get();
+        let return_jwlxmex_amount = &payment.amount * &jwlxmex_pool_reserve / &sjwlxmex_pool_reserve;
 
         // burn
-        self.sjwlmex_token().burn(&payment.amount);
-        self.jwlmex_pool_reserve().update(|v| *v -= &return_jwlmex_amount);
-        self.sjwlmex_pool_reserve().update(|v| *v -= &payment.amount);
+        self.sjwlxmex_token().burn(&payment.amount);
+        self.jwlxmex_pool_reserve().update(|v| *v -= &return_jwlxmex_amount);
+        self.sjwlxmex_pool_reserve().update(|v| *v -= &payment.amount);
 
         // send
-        let payment_out = EsdtTokenPayment::new(self.jwlmex_token().get_token_id(), 0, return_jwlmex_amount);
+        let payment_out = EsdtTokenPayment::new(self.jwlxmex_token().get_token_id(), 0, return_jwlxmex_amount);
         self.send_payment_non_zero(&caller, &payment_out);
 
         payment_out

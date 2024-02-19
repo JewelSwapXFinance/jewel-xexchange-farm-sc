@@ -68,13 +68,13 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
 
     #[only_owner]
     #[payable("EGLD")]
-    #[endpoint(registerJwlmexToken)]
-    fn register_jwlmex_token(&self) {
+    #[endpoint(registerJwlxmexToken)]
+    fn register_jwlxmex_token(&self) {
         let payment_amount = self.call_value().egld_value().clone_value();
-        self.jwlmex_token().issue_and_set_all_roles(
+        self.jwlxmex_token().issue_and_set_all_roles(
             payment_amount,
-            ManagedBuffer::from(JWLMEX_TOKEN_NAME),
-            ManagedBuffer::from(JWLMEX_TOKEN_TICKER),
+            ManagedBuffer::from(JWLXMEX_TOKEN_NAME),
+            ManagedBuffer::from(JWLXMEX_TOKEN_TICKER),
             DEFAULT_NUM_DECIMALS,
             None,
         );
@@ -82,13 +82,13 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
 
     #[only_owner]
     #[payable("EGLD")]
-    #[endpoint(registerSjwlmexToken)]
-    fn register_sjwlmex_token(&self) {
+    #[endpoint(registerSjwlxmexToken)]
+    fn register_sjwlxmex_token(&self) {
         let payment_amount = self.call_value().egld_value().clone_value();
-        self.sjwlmex_token().issue_and_set_all_roles(
+        self.sjwlxmex_token().issue_and_set_all_roles(
             payment_amount,
-            ManagedBuffer::from(SJWLMEX_TOKEN_NAME),
-            ManagedBuffer::from(SJWLMEX_TOKEN_TICKER),
+            ManagedBuffer::from(SJWLXMEX_TOKEN_NAME),
+            ManagedBuffer::from(SJWLXMEX_TOKEN_TICKER),
             DEFAULT_NUM_DECIMALS,
             None,
         );

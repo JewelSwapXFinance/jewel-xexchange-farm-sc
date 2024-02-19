@@ -59,8 +59,8 @@ pub trait JewelXexchangeFarmContract:
 
             wrapped_farm_token: self.wrapped_farm_token().get_token_id(),
             unstake_farm_token: self.unstake_farm_token().get_token_id(),
-            jwlmex_token: self.jwlmex_token().get_token_id(),
-            sjwlmex_token: self.sjwlmex_token().get_token_id(),
+            jwlxmex_token: self.jwlxmex_token().get_token_id(),
+            sjwlxmex_token: self.sjwlxmex_token().get_token_id(),
 
             fee_percents,
             fee_addresses,

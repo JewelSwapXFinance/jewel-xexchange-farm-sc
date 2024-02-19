@@ -40,11 +40,11 @@ pub trait StorageModule
     #[storage_mapper("unstakeFarmTokenId")]
     fn unstake_farm_token(&self) -> NonFungibleTokenMapper;
 
-    #[storage_mapper("jwlmex_token")]
-    fn jwlmex_token(&self) -> FungibleTokenMapper;
+    #[storage_mapper("jwlxmex_token")]
+    fn jwlxmex_token(&self) -> FungibleTokenMapper;
 
-    #[storage_mapper("sjwlmex_token")]
-    fn sjwlmex_token(&self) -> FungibleTokenMapper;
+    #[storage_mapper("sjwlxmex_token")]
+    fn sjwlxmex_token(&self) -> FungibleTokenMapper;
 
     //
     #[storage_mapper("fee_percent")]
@@ -78,15 +78,15 @@ pub trait StorageModule
     #[storage_mapper("locked_xmex_reserve")]
     fn locked_xmex_reserve(&self) -> SingleValueMapper<BigUint>;
 
-    #[storage_mapper("jwlmex_supply")]
-    fn jwlmex_supply(&self) -> SingleValueMapper<BigUint>;
+    #[storage_mapper("jwlxmex_supply")]
+    fn jwlxmex_supply(&self) -> SingleValueMapper<BigUint>;
 
     //
-    #[storage_mapper("jwlmex_pool_reserve")]
-    fn jwlmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
+    #[storage_mapper("jwlxmex_pool_reserve")]
+    fn jwlxmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
 
-    #[storage_mapper("sjwlmex_pool_reserve")]
-    fn sjwlmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
+    #[storage_mapper("sjwlxmex_pool_reserve")]
+    fn sjwlxmex_pool_reserve(&self) -> SingleValueMapper<BigUint>;
 
     //
     #[view(getInternalLockedTokens)]

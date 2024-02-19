@@ -367,7 +367,7 @@ pub trait FarmLogicModule:
         let treasury_fee_percent = self.fee_percent(FEE_TREASURY_ID).get();
         let xmex_staker_fee_percent = self.fee_percent(FEE_SJWLXMEX_ID).get();
 
-        let minted_payment = self.do_mint_jwlmex(payment);
+        let minted_payment = self.do_mint_jwlxmex(payment);
 
         let treasury_fee = &minted_payment.amount * treasury_fee_percent / MAX_PERCENTAGE;
         let xmex_staker_fee = &minted_payment.amount * xmex_staker_fee_percent / MAX_PERCENTAGE;
@@ -379,8 +379,8 @@ pub trait FarmLogicModule:
             minted_payment.token_nonce,
             &treasury_fee,
         );
-        // JWLXMEX/SJWLMEX staker pool
-        if self.sjwlmex_pool_reserve().get() == 0 { // if staking pool is empty
+        // JWLXMEX/SJWLXMEX staker pool
+        if self.sjwlxmex_pool_reserve().get() == 0 { // if staking pool is empty
             self.send_tokens_non_zero(
                 &self.fee_address(FEE_TREASURY_ID).get(),
                 &minted_payment.token_identifier,
@@ -388,7 +388,7 @@ pub trait FarmLogicModule:
                 &xmex_staker_fee,
             );
         } else {
-            self.jwlmex_pool_reserve().update(|v| *v += &xmex_staker_fee);
+            self.jwlxmex_pool_reserve().update(|v| *v += &xmex_staker_fee);
         }
         
         

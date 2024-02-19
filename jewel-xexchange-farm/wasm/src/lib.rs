@@ -39,8 +39,8 @@ multiversx_sc_wasm_adapter::endpoints! {
         initConfig => init_config
         registerWrappedFarmToken => register_wrapped_farm_token
         registerUnstakeFarmToken => register_unstake_farm_token
-        registerJwlmexToken => register_jwlmex_token
-        registerSjwlmexToken => register_sjwlmex_token
+        registerJwlxmexToken => register_jwlxmex_token
+        registerSjwlxmexToken => register_sjwlxmex_token
         setFeeDistribution => set_fee_distribution
         addFarm => add_farm
         removeFarm => remove_farm
@@ -52,7 +52,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         getDivisionSafetyConstant => get_division_safety_constant
         getMinimumFarmingEpoch => get_minimum_farming_epochs
         extendLockPeriod => extend_lock_period
-        mintJwlmex => mint_jwlmex
+        mintJwlxmex => mint_jwlxmex
         enterFarm => enter_farm_endpoint
         claimUserRewards => claim_user_rewards
         unstakeFarm => unstake_farm
