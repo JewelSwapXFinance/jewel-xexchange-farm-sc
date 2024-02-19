@@ -14,44 +14,17 @@ pub trait LockedTokenLogicModule:
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
 {
-    /// Endpoint that allows the owner to lock tokens in order to get energy for the contract
-    /// It can be further extended to receive tokens from multiple whitelisted addresses, or to merge all locked tokens
-    // #[payable("*")]
-    // #[endpoint(lockEnergyTokens)]
-    // fn lock_energy_tokens(&self, lock_epoch: u64) {
-    //     let payment = self.call_value().single_esdt();
-    //     let base_token_id = self.get_base_token_id();
-    //     require!(
-    //         payment.token_identifier == base_token_id,
-    //         ERROR_BAD_PAYMENT_TOKENS
-    //     );
-
-    //     let new_locked_tokens = self.lock_tokens(payment, lock_epoch);
-    //     self.internal_locked_tokens()
-    //         .update(|locked_tokens| locked_tokens.push(new_locked_tokens));
-    // }
-
     /// Endpoint that can extend the locking period of all the locked tokens to a specific epoch
-    /// It can also receive an optional nonce argument, to only extend the lock period of a single token
     #[endpoint(extendLockPeriod)]
     fn extend_lock_period(&self) {
         self.require_active();
 
-        let locked_tokens_mapper = self.internal_locked_tokens();
         require!(
-            !locked_tokens_mapper.is_empty(),
+            !self.internal_locked_tokens().is_empty(),
             ERROR_LOCKED_TOKENS_NOT_FOUND
         );
-        let initial_locked_tokens = locked_tokens_mapper.get();
-
-        let mut new_locked_tokens = ManagedVec::new();
-        for locked_token in initial_locked_tokens.iter() {
-            let new_token = self.do_extend_lock_period(locked_token);
-            new_locked_tokens.push(new_token);
-        }
-
-        locked_tokens_mapper.set(new_locked_tokens);
-
+        // merge and extend lock to max
+        self.merge_and_extend_lock();
         // update farms energy
         self.update_farms_energy();
     }
@@ -62,7 +35,7 @@ pub trait LockedTokenLogicModule:
 
     #[payable("*")]
     #[endpoint(mintJwlxmex)]
-    fn mint_jwlxmex(&self) {
+    fn mint_jwlxmex(&self) -> EsdtTokenPayment {
         self.require_active();
 
         let payments = self.call_value().all_esdt_transfers();
@@ -82,7 +55,7 @@ pub trait LockedTokenLogicModule:
                 .update(|locked_tokens| locked_tokens.push(locked_token_payment));
         }
         
-        self.jwlxmex_token().mint_and_send(&self.blockchain().get_caller(), new_xmex_amount.clone());
+        let payment_out = self.jwlxmex_token().mint_and_send(&self.blockchain().get_caller(), new_xmex_amount.clone());
         self.jwlxmex_supply().update(|v| *v += &new_xmex_amount);
 
         self.locked_xmex_reserve().update(|v| *v += &new_xmex_amount);
@@ -92,6 +65,8 @@ pub trait LockedTokenLogicModule:
 
         // update farms energy
         self.update_farms_energy();
+
+        payment_out
     }
 
     fn do_mint_jwlxmex(&self, locked_token_payment: EsdtTokenPayment) -> EsdtTokenPayment {
