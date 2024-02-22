@@ -425,4 +425,38 @@ pub trait FarmLogicModule:
 
         EsdtTokenPayment::new(locked_token_id, farm_state.reward_token_nonce, reward)
     }
+
+    #[endpoint]
+    fn compound(
+        &self,
+        farm_address: ManagedAddress,
+    ) -> BigUint {
+        self.require_active();
+
+        let farm_state = self.farm_state(&farm_address).get();
+        let mut farm_state_mapper = self.farm_state(&farm_address);
+        if farm_state.farm_staked_value == 0 {
+            return BigUint::zero();
+        }
+
+        let division_safety_constant = self.get_division_safety_constant(&farm_address);
+        let farm_token_id = self.get_farm_token(&farm_address);
+        let current_farm_position = EsdtTokenPayment::new(
+            farm_token_id,
+            farm_state.farm_token_nonce,
+            farm_state.farm_staked_value.clone(),
+        );
+        
+        let claim_rewards_result =
+            self.call_farm_claim(farm_address.clone(), current_farm_position);
+        let (new_farm_token, farm_rewards) = claim_rewards_result.into_tuple();
+        
+        self.update_farm_after_claim(
+            &farm_state,
+            &mut farm_state_mapper,
+            &new_farm_token,
+            farm_rewards,
+            &division_safety_constant,
+        )
+    }
 }
