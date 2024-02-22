@@ -451,12 +451,17 @@ pub trait FarmLogicModule:
             self.call_farm_claim(farm_address.clone(), current_farm_position);
         let (new_farm_token, farm_rewards) = claim_rewards_result.into_tuple();
         
-        self.update_farm_after_claim(
+        let opt_rewards_payment = self.update_farm_after_claim(
             &farm_state,
             &mut farm_state_mapper,
             &new_farm_token,
             farm_rewards,
             &division_safety_constant,
-        )
+        );
+
+        match opt_rewards_payment {
+            Some(rewards_payment) => self.do_mint_jwlxmex(rewards_payment).amount,
+            None => BigUint::zero()
+        }
     }
 }

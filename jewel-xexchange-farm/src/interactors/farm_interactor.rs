@@ -135,7 +135,7 @@ pub trait FarmInteractorModule:
         new_farm_token: &EsdtTokenPayment,
         farm_rewards: EsdtTokenPayment,
         division_safety_constant: &BigUint,
-    ) -> BigUint {
+    ) -> Option<EsdtTokenPayment> {
         let mut farm_state = farm_state_mapper.get();
 
         farm_state.farm_staked_value = new_farm_token.amount.clone();
@@ -143,7 +143,7 @@ pub trait FarmInteractorModule:
 
         if farm_rewards.amount == 0 {
             farm_state_mapper.set(farm_state);
-            return BigUint::zero();
+            return None;
         }
 
         let rps_increase = self.compute_farm_rps_increase(
@@ -165,13 +165,13 @@ pub trait FarmInteractorModule:
             farm_rewards
         };
 
-        farm_state.reward_token_nonce = new_rewards.token_nonce;
+        farm_state.reward_token_nonce = new_rewards.token_nonce.clone();
         farm_state.reward_reserve = new_rewards.amount.clone();
 
         farm_state.farm_rps += rps_increase;
         farm_state_mapper.set(farm_state);
 
-        new_rewards.amount
+        Some(new_rewards)
     }
 
     fn compute_farm_rps_increase(
