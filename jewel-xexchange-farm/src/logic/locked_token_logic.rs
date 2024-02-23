@@ -1,3 +1,5 @@
+use crate::errors::ERROR_BAD_PAYMENT_TOKENS;
+
 multiversx_sc::imports!();
 
 #[multiversx_sc::module]
@@ -8,6 +10,7 @@ pub trait LockedTokenLogicModule:
     + crate::storage::StorageModule
     + crate::utils::UtilsModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
+    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
 {
     /// Endpoint that can extend the locking period of all the locked tokens to a specific epoch
     // #[endpoint(extendLockPeriod)]
@@ -26,38 +29,44 @@ pub trait LockedTokenLogicModule:
     //     self.lock_tokens(token_payment, DEFAULT_LOCK_EPOCHS)
     // }
 
-    // #[payable("*")]
-    // #[endpoint(mintJwlxmex)]
-    // fn mint_jwlxmex(&self) -> EsdtTokenPayment {
-    //     self.require_active();
+    #[payable("*")]
+    #[endpoint(mintJwlxmex)]
+    fn mint_jwlxmex(&self) -> EsdtTokenPayment {
+        self.require_active();
 
-    //     let payments = self.call_value().all_esdt_transfers();
-    //     let wrapped_locked_token_id = self.get_wrapped_locked_token_id();
+        let payments = self.call_value().all_esdt_transfers();
+        let wrapped_locked_token_id = self.get_wrapped_locked_token_id();
 
-    //     let mut new_xmex_amount = BigUint::zero();
-    //     for payment in payments.iter() {
-    //         require!(
-    //             payment.token_identifier == wrapped_locked_token_id,
-    //             ERROR_BAD_PAYMENT_TOKENS
-    //         );
+        let mut new_xmex_amount = BigUint::zero();
+        let mut xmex_payments = ManagedVec::new();
+        for payment in payments.iter() {
+            require!(
+                payment.token_identifier == wrapped_locked_token_id,
+                ERROR_BAD_PAYMENT_TOKENS
+            );
     
-    //         let locked_token_payment = self.unwrap_locked_token(payment);
-    //         new_xmex_amount += &locked_token_payment.amount;
-
-    //         self.internal_locked_tokens()
-    //             .update(|locked_tokens| locked_tokens.push(locked_token_payment));
-    //     }
+            let locked_token_payment = self.unwrap_locked_token(payment);
+            new_xmex_amount += &locked_token_payment.amount;
+            xmex_payments.push(locked_token_payment);
+        }
         
-    //     let payment_out = self.jwlxmex_token().mint_and_send(&self.blockchain().get_caller(), new_xmex_amount.clone());
-    //     self.jwlxmex_supply().update(|v| *v += &new_xmex_amount);
+        let payment_out = self.jwlxmex_token().mint_and_send(&self.blockchain().get_caller(), new_xmex_amount.clone());
+        self.jwlxmex_supply().update(|v| *v += &new_xmex_amount);
 
-    //     self.locked_xmex_reserve().update(|v| *v += &new_xmex_amount);
+        self.locked_xmex_reserve().update(|v| *v += &new_xmex_amount);
 
-    //     // merge and extend lock to max
-    //     self.merge_and_extend_lock();
+        // merge
+        if !self.internal_locked_token().is_empty() {
+            xmex_payments.push(self.internal_locked_token().get());
+        }
+        let new_internal_locked_token = self.merge_locked_tokens(xmex_payments);
+        self.internal_locked_token().set(&new_internal_locked_token);
 
-    //     payment_out
-    // }
+        // update energy for all farms
+        self.update_farms_energy();
+
+        payment_out
+    }
 
     fn do_mint_jwlxmex(&self, payment_in: EsdtTokenPayment) -> EsdtTokenPayment {
         require!(
@@ -84,6 +93,9 @@ pub trait LockedTokenLogicModule:
             }
         };
         self.internal_locked_token().set(&new_internal_locked_token);
+
+        // update energy for all farms
+        self.update_farms_energy();
         
         // mint and update state
         self.jwlxmex_supply().update(|v| *v += &mint_amount);

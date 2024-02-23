@@ -3,6 +3,9 @@ multiversx_sc::imports!();
 #[multiversx_sc::module]
 pub trait StorageModule
 {
+    #[storage_mapper("energy_update_sc_address")]
+    fn energy_update_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
+    
     #[storage_mapper("energy_factory_address")]
     fn energy_factory_address(&self) -> SingleValueMapper<ManagedAddress>;
 
@@ -59,6 +62,9 @@ pub trait StorageModule
     fn pair_address(&self, farm_address: &ManagedAddress) -> SingleValueMapper<ManagedAddress>;
 
     //
+    #[storage_mapper("locked_xmex_reserve")]
+    fn locked_xmex_reserve(&self) -> SingleValueMapper<BigUint>;
+
     #[storage_mapper("jwlxmex_supply")]
     fn jwlxmex_supply(&self) -> SingleValueMapper<BigUint>;
 

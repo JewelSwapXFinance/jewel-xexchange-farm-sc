@@ -23,6 +23,7 @@ pub trait FeesCollectorLogicModule:
     + crate::storage::StorageModule
     + crate::utils::UtilsModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
+    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
     + crate::logic::locked_token_logic::LockedTokenLogicModule
 {
     #[endpoint(claimFeesCollectorRewards)]

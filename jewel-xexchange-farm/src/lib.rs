@@ -26,6 +26,7 @@ pub trait JewelXexchangeFarmContract:
     + crate::config::ConfigModule
     + crate::utils::UtilsModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
+    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
     + crate::interactors::farm_interactor::FarmInteractorModule
     + crate::interactors::pair_interactor::PairInteractorModule
     + crate::logic::locked_token_logic::LockedTokenLogicModule

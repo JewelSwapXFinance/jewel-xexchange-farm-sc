@@ -7,13 +7,8 @@ use crate::constants::*;
 pub trait ZapLogicModule:
     permissions_module::PermissionsModule
     + state_module::StateModule
-    + send_tokens_module::SendTokensModule
-    + crate::utils::UtilsModule
     + crate::storage::StorageModule
-    + crate::interactors::farm_interactor::FarmInteractorModule
-    + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::pair_interactor::PairInteractorModule
-    + crate::logic::locked_token_logic::LockedTokenLogicModule
 {
     //
     fn find_token_amount_in_payments(
