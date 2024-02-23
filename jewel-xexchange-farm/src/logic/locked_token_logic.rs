@@ -10,9 +10,7 @@ pub trait LockedTokenLogicModule:
     + send_tokens_module::SendTokensModule
     + crate::storage::StorageModule
     + crate::utils::UtilsModule
-    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
-    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
 {
     /// Endpoint that can extend the locking period of all the locked tokens to a specific epoch
     #[endpoint(extendLockPeriod)]
@@ -25,8 +23,6 @@ pub trait LockedTokenLogicModule:
         );
         // merge and extend lock to max
         self.merge_and_extend_lock();
-        // update farms energy
-        self.update_farms_energy();
     }
 
     fn do_extend_lock_period(&self, token_payment: EsdtTokenPayment) ->EsdtTokenPayment {
@@ -62,9 +58,6 @@ pub trait LockedTokenLogicModule:
 
         // merge and extend lock to max
         self.merge_and_extend_lock();
-
-        // update farms energy
-        self.update_farms_energy();
 
         payment_out
     }

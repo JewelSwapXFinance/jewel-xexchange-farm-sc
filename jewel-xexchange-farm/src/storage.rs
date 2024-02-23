@@ -1,4 +1,3 @@
-use crate::common::Epoch;
 use crate::common::FarmState;
 use crate::common::PaymentsVec;
 
@@ -7,23 +6,6 @@ multiversx_sc::imports!();
 #[multiversx_sc::module]
 pub trait StorageModule
 {
-    // for read
-    #[storage_mapper("farming_token_id")]
-    fn farming_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
-
-    #[storage_mapper("division_safety_constant")]
-    fn division_safety_constant(&self) -> SingleValueMapper<BigUint>;
-
-    #[storage_mapper("minimum_farming_epochs")]
-    fn minimum_farming_epochs(&self) -> SingleValueMapper<Epoch>;
-
-    #[storage_mapper("lpFarmAddress")]
-    fn lp_farm_address(&self) -> SingleValueMapper<ManagedAddress>;
-
-    //
-    #[storage_mapper("energy_update_sc_address")]
-    fn energy_update_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
-
     #[storage_mapper("energy_factory_address")]
     fn energy_factory_address(&self) -> SingleValueMapper<ManagedAddress>;
 

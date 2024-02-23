@@ -20,10 +20,8 @@ pub trait FarmLogicModule:
     + send_tokens_module::SendTokensModule
     + crate::utils::UtilsModule
     + crate::storage::StorageModule
-    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::farm_interactor::FarmInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
-    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
     + crate::interactors::pair_interactor::PairInteractorModule
     + crate::logic::locked_token_logic::LockedTokenLogicModule
     + crate::logic::zap::ZapLogicModule

@@ -56,7 +56,6 @@ mod farm_with_locked_rewards_proxy {
 pub trait FarmInteractorModule:
     crate::storage::StorageModule
     + crate::utils::UtilsModule
-    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
 {
     fn call_enter_farm(

@@ -11,7 +11,6 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
     + state_module::StateModule
     + crate::utils::UtilsModule
     + crate::storage::StorageModule
-    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::farm_interactor::FarmInteractorModule
     + crate::interactors::pair_interactor::PairInteractorModule
@@ -23,17 +22,14 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
         energy_factory_address: ManagedAddress,
         fees_collector_sc_address: ManagedAddress,
         locked_token_wrapper_sc_address: ManagedAddress,
-        energy_update_sc_address: ManagedAddress,
     ) {
         self.require_sc_address(&energy_factory_address);
         self.require_sc_address(&fees_collector_sc_address);
         self.require_sc_address(&locked_token_wrapper_sc_address);
-        self.require_sc_address(&energy_update_sc_address);
 
         self.energy_factory_address().set(&energy_factory_address);
         self.fees_collector_sc_address().set(&fees_collector_sc_address);
         self.locked_token_wrapper_sc_address().set(&locked_token_wrapper_sc_address);
-        self.energy_update_sc_address().set(&energy_update_sc_address);
     }
 
     #[only_owner]

@@ -11,6 +11,7 @@ pub struct LockOption {
 
 pub const MAX_LOCK_OPTIONS: usize = 10;
 pub type AllLockOptions = ArrayVec<LockOption, MAX_LOCK_OPTIONS>;
+static LOCKED_TOKEN_ID_STORAGE_KEY: &[u8] = b"lockedTokenId";
 
 mod locked_token_wrapper_proxy {
     use super::*;
@@ -56,7 +57,6 @@ mod energy_factory_proxy {
 pub trait LockedTokenInteractorModule:
     crate::storage::StorageModule
     + crate::utils::UtilsModule
-    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
 {
     fn lock_tokens(&self, payment: EsdtTokenPayment, epoch: Epoch) -> EsdtTokenPayment {
         let energy_factory_address = self.energy_factory_address().get();
@@ -95,6 +95,15 @@ pub trait LockedTokenInteractorModule:
     }
 
     // for read
+    fn get_locked_token_id(&self) -> TokenIdentifier {
+        let token_id: TokenIdentifier = self.read_raw_storage(
+            &self.energy_factory_address().get(),
+            ManagedBuffer::new_from_bytes(LOCKED_TOKEN_ID_STORAGE_KEY)
+        );
+        self.require_valid_token_id(&token_id);
+        token_id
+    }
+
     fn get_wrapped_locked_token_id(&self) -> TokenIdentifier {
         let sc_address = self.locked_token_wrapper_sc_address().get();
         let wrapped_locked_token_id: TokenIdentifier = self.locked_token_wrapper_proxy(sc_address)

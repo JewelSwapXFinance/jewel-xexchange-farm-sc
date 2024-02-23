@@ -25,10 +25,8 @@ pub trait JewelXexchangeFarmContract:
     + crate::storage::StorageModule
     + crate::config::ConfigModule
     + crate::utils::UtilsModule
-    + crate::interactors::energy_query_interactor::EnergyQueryInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::farm_interactor::FarmInteractorModule
-    + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
     + crate::interactors::pair_interactor::PairInteractorModule
     + crate::logic::locked_token_logic::LockedTokenLogicModule
     + crate::logic::farm_logic::FarmLogicModule
@@ -55,7 +53,6 @@ pub trait JewelXexchangeFarmContract:
             energy_factory_address: self.energy_factory_address().get(),
             fees_collector_sc_address: self.fees_collector_sc_address().get(),
             locked_token_wrapper_sc_address: self.locked_token_wrapper_sc_address().get(),
-            energy_update_sc_address: self.energy_update_sc_address().get(),
 
             wrapped_farm_token: self.wrapped_farm_token().get_token_id(),
             unstake_farm_token: self.unstake_farm_token().get_token_id(),
