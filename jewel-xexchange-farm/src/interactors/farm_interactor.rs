@@ -5,7 +5,7 @@ pub type ClaimRewardsResultType<M> = DoubleMultiPayment<M>;
 pub type EnterFarmResultType<M> = DoubleMultiPayment<M>;
 pub type ExitFarmWithPartialPosResultType<M> = MultiValue3<EsdtTokenPayment<M>, EsdtTokenPayment<M>, EsdtTokenPayment<M>>;
 
-use crate::{common::Epoch, contexts::common::{FarmState, PaymentsVec}, errors::ERROR_DIVISION_CONSTANT_VALUE};
+use crate::{common::Epoch, contexts::common::PaymentsVec, errors::ERROR_DIVISION_CONSTANT_VALUE};
 
 mod xexchange_farm_proxy {
     use super::*;
@@ -102,7 +102,7 @@ pub trait FarmInteractorModule:
     #[view(getFarmTokenId)]
     fn get_farm_token(&self, farm_address: &ManagedAddress) -> TokenIdentifier {
         let farm_token_id: TokenIdentifier = self.read_raw_storage(
-            farm_address.clone(),
+            farm_address,
             ManagedBuffer::new_from_bytes(b"farm_token_id")
         );
         farm_token_id
@@ -116,13 +116,6 @@ pub trait FarmInteractorModule:
         );
         self.require_valid_token_id(&farming_token_id);
         farming_token_id
-    }
-
-    #[view(getFarmState)]
-    fn get_farm_state(&self, farm_address: &ManagedAddress) -> FarmState<Self::Api> {
-        let farm_state_mapper = self.farm_state(farm_address);
-        require!(!farm_state_mapper.is_empty(), "Farm does not exist");
-        farm_state_mapper.get()
     }
 
     /// We use the division_safety_constant mapper as a way to access the value from each particular farm

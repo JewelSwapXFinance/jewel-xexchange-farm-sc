@@ -2,7 +2,6 @@ multiversx_sc::imports!();
 multiversx_sc::derive_imports!();
 
 use crate::errors::*;
-use crate::common::FarmState;
 use crate::constants::*;
 
 #[multiversx_sc::module]
@@ -147,19 +146,14 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
             );
         }
 
-        let farm_state_mapper = self.farm_state(&farm_address);
-        require!(farm_state_mapper.is_empty(), ERROR_FARM_ALREADY_DEFINED);
+        require!(!self.farm_addresses().contains(&farm_address), ERROR_FARM_ALREADY_DEFINED);
         self.require_sc_address(&farm_address);
 
-        let farm_state = FarmState {
-            farm_staked_value: BigUint::zero(),
-            farm_token_nonce: 0u64,
-            reward_token_nonce: 0u64,
-            farm_unstaked_value: BigUint::zero(),
-            reward_reserve: BigUint::zero(),
-            farm_rps: BigUint::zero(),
-        };
-        farm_state_mapper.set(farm_state);
+        self.farm_token_payment(&farm_address).set(EsdtTokenPayment::new(
+            self.get_farm_token(&farm_address),
+            0,
+            BigUint::zero(),
+        ));
         self.pair_address(&farm_address).set(pair_address);
         self.min_deposit_base_token(&farm_address).set(&min_deposit_base_token);
         self.min_deposit_base_amount(&farm_address).set(&min_deposit_base_amount);
@@ -172,11 +166,8 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
     fn remove_farm(&self, farm_address: ManagedAddress) {
         self.require_caller_has_owner_or_admin_permissions();
 
-        let farm_state_mapper = self.farm_state(&farm_address);
-        require!(!farm_state_mapper.is_empty(), ERROR_FARM_DOES_NOT_EXIST);
-        let farm_state = farm_state_mapper.get();
-        require!(farm_state.farm_staked_value == 0, ERROR_FARM_HAS_FUNDS);
-        farm_state_mapper.clear();
+        require!(self.farm_addresses().contains(&farm_address), ERROR_FARM_DOES_NOT_EXIST);
+        require!(self.farm_token_payment(&farm_address).get().amount == 0, ERROR_FARM_HAS_FUNDS);
         self.farm_addresses().swap_remove(&farm_address);
     }
 

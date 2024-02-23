@@ -12,9 +12,9 @@ pub mod storage;
 pub mod utils;
 
 use constants::FEE_COLLECTOR_COUNT;
-use contexts::{*, common::{BaseContext, FarmContext, FarmTokenContext}};
+use contexts::{*, common::{BaseContext, StatsContext, FarmContext, FarmTokenContext}};
 
-use crate::{contexts::common::WrappedFarmTokenAttributes, errors::ERROR_FARM_DOES_NOT_EXIST};
+use crate::{contexts::common::WrappedFarmTokenAttributes};
 
 #[multiversx_sc::contract]
 pub trait JewelXexchangeFarmContract:
@@ -64,16 +64,28 @@ pub trait JewelXexchangeFarmContract:
         }
     }
 
+    #[view(viewStatsContext)]
+    fn view_stats_context(&self) -> StatsContext<Self::Api> {
+        StatsContext {
+            jwlxmex_supply: self.jwlxmex_supply().get(),
+            jwlxmex_pool_reserve: self.jwlxmex_pool_reserve().get(),
+            sjwlxmex_pool_reserve: self.sjwlxmex_pool_reserve().get(),
+            internal_locked_token: self.internal_locked_token().get(),
+        }
+    }
+
     #[view(viewFarm)]
     fn view_farm(&self, farm_address: ManagedAddress) -> FarmContext<Self::Api> {
+        let farm_token_payment = self.farm_token_payment(&farm_address).get();
+        let farm_unstaked_reserve = self.farm_unstaked_reserve(&farm_address).get();
+
         let pair_address = self.pair_address(&farm_address).get();
         let pair_context = self.call_pair_get_context(&pair_address, &farm_address);
         let mut pair_token_ids = ManagedVec::new();
         pair_token_ids.push(pair_context.first_token_id.clone());
         pair_token_ids.push(pair_context.second_token_id.clone());
 
-        let farm_state = self.farm_state(&farm_address).get();
-        let lp_token_amount = &farm_state.farm_staked_value + &farm_state.farm_unstaked_value;
+        let lp_token_amount = &farm_token_payment.amount + &farm_unstaked_reserve;
         let first_token_amount = &pair_context.first_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
         let second_token_amount = &pair_context.second_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
         let mut pair_token_amounts = ManagedVec::new();
@@ -86,7 +98,10 @@ pub trait JewelXexchangeFarmContract:
             division_safety_constant: self.get_division_safety_constant(&farm_address),
             minimum_farming_epochs: self.get_minimum_farming_epochs(&farm_address),
 
-            farm_state,
+            farm_token_payment,
+            farm_unstaked_reserve,
+            farm_reward_reserve: self.farm_reward_reserve(&farm_address).get(),
+            farm_rps: self.farm_rps(&farm_address).get(),
 
             pair_address,   // swap pool
             pair_token_ids,
@@ -94,9 +109,6 @@ pub trait JewelXexchangeFarmContract:
 
             min_deposit_base_token: self.min_deposit_base_token(&farm_address).get(),
             min_deposit_base_amount: self.min_deposit_base_amount(&farm_address).get(),
-
-            pending_first_token_amount: self.pending_first_token_amount(&farm_address).get(),
-            pending_second_token_amount: self.pending_second_token_amount(&farm_address).get(),
 
             farm_address,
         }
@@ -122,16 +134,14 @@ pub trait JewelXexchangeFarmContract:
         for token_attributes in token_attributes_vec.iter() {
             let token_amount = token_amounts_iter.next().unwrap();
             let farm_address = token_attributes.farm_address.clone();
+            let farm_token_payment = self.farm_token_payment(&farm_address).get();
+            let farm_unstaked_reserve = self.farm_unstaked_reserve(&farm_address).get();
 
             let pair_address = self.pair_address(&farm_address).get();
             let pair_context = self.call_pair_get_context(&pair_address, &farm_address);
-            let farm_state = self.farm_state(&farm_address).get();
-            require!(
-                !self.farm_state(&farm_address).is_empty(),
-                ERROR_FARM_DOES_NOT_EXIST
-            );
 
-            let lp_token_amount = &farm_state.farm_staked_value + &farm_state.farm_unstaked_value;
+            
+            let lp_token_amount = &farm_token_payment.amount + &farm_unstaked_reserve;
             let first_token_amount = &pair_context.first_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
             let second_token_amount = &pair_context.second_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
             let mut pair_token_payments = ManagedVec::new();
@@ -139,35 +149,14 @@ pub trait JewelXexchangeFarmContract:
             pair_token_payments.push(EsdtTokenPayment::new(pair_context.second_token_id.clone(), 0, second_token_amount));
             pair_token_payments_vec.push(pair_token_payments);
 
-            let division_safety_constant = self.get_division_safety_constant(&farm_address);
-
+            //
             let reward_amount = self.compute_user_rewards_payment(
-                &self.farm_state(&farm_address),
+                &farm_address,
                 &token_attributes,
                 &token_amount,
-                &division_safety_constant ,
+                &self.get_division_safety_constant(&farm_address),
             ).amount;
             user_reward_amounts_vec.push(reward_amount)
-            // let rps_increase = self.compute_farm_rps_increase(
-            //     &reward_amount,
-            //     &farm_state.farm_staked_value,
-            //     &division_safety_constant,
-            // );
-            // let new_rps = &farm_state.farm_rps + &rps_increase;
-            
-            // let user_reward_amount = if payment_in.amount == 0u64 {
-            //     BigUint::zero()
-            // } else {
-            //     let token_rps = token_attributes.token_rps;
-            //     if new_rps > token_rps {
-            //         let rps_diff = &new_rps - &token_rps;
-            //         &payment_in.amount * &rps_diff / division_safety_constant
-            //     } else {
-            //         BigUint::zero()
-            //     }
-            // };
-            
-            // user_reward_amounts_vec.push(user_reward_amount);
         }
 
         FarmTokenContext {

@@ -12,16 +12,6 @@ pub type UnlockPeriod<M> = UnlockSchedule<M>;
 pub type OldLockedTokenAttributes<M> = LockedAssetTokenAttributesEx<M>;
 pub type InitialOldLockedTokenAttributes<M> = LockedAssetTokenAttributes<M>;
 
-#[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]
-pub struct FarmState<M: ManagedTypeApi> {
-    pub farm_staked_value: BigUint<M>,
-    pub farm_token_nonce: Nonce,
-    pub reward_token_nonce: Nonce,
-    pub farm_unstaked_value: BigUint<M>,
-    pub reward_reserve: BigUint<M>,
-    pub farm_rps: BigUint<M>,
-}
-
 #[derive(TypeAbi, TopEncode, TopDecode, NestedDecode, NestedEncode, Debug, PartialEq, ManagedVecItem)]
 pub struct WrappedFarmTokenAttributes<M: ManagedTypeApi> {
     pub farm_address: ManagedAddress<M>,
@@ -34,7 +24,6 @@ pub struct UnstakeFarmAttributes<M: ManagedTypeApi> {
     pub unstake_epoch: Epoch,
     pub token_nonce: Nonce,
 }
-
 
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone)]
 pub struct BaseContext<M: ManagedTypeApi> {
@@ -51,6 +40,14 @@ pub struct BaseContext<M: ManagedTypeApi> {
     pub fee_addresses: ManagedVec<M, ManagedAddress<M>>,
 }
 
+#[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone)]
+pub struct StatsContext<M: ManagedTypeApi> {
+    pub jwlxmex_supply: BigUint<M>,
+    pub jwlxmex_pool_reserve: BigUint<M>,
+    pub sjwlxmex_pool_reserve: BigUint<M>,
+    pub internal_locked_token: EsdtTokenPayment<M>,
+}
+
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]
 pub struct FarmContext<M: ManagedTypeApi> {
     pub farm_address: ManagedAddress<M>,
@@ -59,7 +56,10 @@ pub struct FarmContext<M: ManagedTypeApi> {
     pub division_safety_constant: BigUint<M>,
     pub minimum_farming_epochs: Epoch,
     
-    pub farm_state: FarmState<M>,
+    pub farm_token_payment: EsdtTokenPayment<M>,
+    pub farm_unstaked_reserve: BigUint<M>,
+    pub farm_reward_reserve: BigUint<M>,
+    pub farm_rps: BigUint<M>,
 
     pub pair_address: ManagedAddress<M>,
     pub pair_token_ids: ManagedVec<M, TokenIdentifier<M>>,
@@ -67,9 +67,6 @@ pub struct FarmContext<M: ManagedTypeApi> {
 
     pub min_deposit_base_token: TokenIdentifier<M>,
     pub min_deposit_base_amount: BigUint<M>,
-
-    pub pending_first_token_amount: BigUint<M>,
-    pub pending_second_token_amount: BigUint<M>,
 }
 
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]
