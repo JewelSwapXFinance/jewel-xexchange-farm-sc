@@ -51,6 +51,7 @@ pub trait JewelXexchangeFarmContract:
         }
 
         BaseContext {
+            energy_update_sc_address: self.energy_update_sc_address().get(),
             energy_factory_address: self.energy_factory_address().get(),
             fees_collector_sc_address: self.fees_collector_sc_address().get(),
             locked_token_wrapper_sc_address: self.locked_token_wrapper_sc_address().get(),
@@ -68,6 +69,7 @@ pub trait JewelXexchangeFarmContract:
     #[view(viewStatsContext)]
     fn view_stats_context(&self) -> StatsContext<Self::Api> {
         StatsContext {
+            locked_xmex_reserve: self.locked_xmex_reserve().get(),
             jwlxmex_supply: self.jwlxmex_supply().get(),
             jwlxmex_pool_reserve: self.jwlxmex_pool_reserve().get(),
             sjwlxmex_pool_reserve: self.sjwlxmex_pool_reserve().get(),

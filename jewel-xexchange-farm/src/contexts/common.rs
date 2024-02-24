@@ -27,6 +27,7 @@ pub struct UnstakeFarmAttributes<M: ManagedTypeApi> {
 
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone)]
 pub struct BaseContext<M: ManagedTypeApi> {
+    pub energy_update_sc_address: ManagedAddress<M>,
     pub energy_factory_address: ManagedAddress<M>,
     pub fees_collector_sc_address: ManagedAddress<M>,
     pub locked_token_wrapper_sc_address: ManagedAddress<M>,
@@ -42,6 +43,7 @@ pub struct BaseContext<M: ManagedTypeApi> {
 
 #[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone)]
 pub struct StatsContext<M: ManagedTypeApi> {
+    pub locked_xmex_reserve: BigUint<M>,
     pub jwlxmex_supply: BigUint<M>,
     pub jwlxmex_pool_reserve: BigUint<M>,
     pub sjwlxmex_pool_reserve: BigUint<M>,
