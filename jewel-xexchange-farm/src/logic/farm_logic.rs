@@ -278,25 +278,31 @@ pub trait FarmLogicModule:
             minted_payment.amount,
         );
 
-        let rewards_payment = self.compute_user_rewards_payment(
-            farm_address,
-            &self.get_token_attributes(&payment.token_identifier, payment.token_nonce.clone()),
-            &payment.amount,
-            &self.get_division_safety_constant(farm_address),
-        );
-        self.farm_reward_reserve(farm_address).update(|v| *v -= &rewards_payment.amount);
-
         // The contract uses MetaESDTs for user positions, and only these need to be burned
         // Empty simulated payments are used to claim rewards and have an up-to-date farm state, for proper user position computations
         if payment.amount > 0 {
+            let rewards_payment = self.compute_user_rewards_payment(
+                farm_address,
+                &self.get_token_attributes(&payment.token_identifier, payment.token_nonce.clone()),
+                &payment.amount,
+                &self.get_division_safety_constant(farm_address),
+            );
+            self.farm_reward_reserve(farm_address).update(|v| *v -= &rewards_payment.amount);
+
             self.send().esdt_local_burn(
                 &payment.token_identifier,
                 payment.token_nonce,
                 &payment.amount,
             );
-        }
 
-        rewards_payment
+            rewards_payment
+        } else {
+            EsdtTokenPayment::new(
+                self.jwlxmex_token().get_token_id(),
+                0,
+                BigUint::zero()
+            )
+        }
     }
 
     fn claim_and_update_farm_state(

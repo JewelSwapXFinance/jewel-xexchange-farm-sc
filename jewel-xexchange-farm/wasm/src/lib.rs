@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           39
+// Endpoints:                           40
 // Async Callback:                       1
-// Total number of exported functions:  41
+// Total number of exported functions:  42
 
 #![no_std]
 #![allow(internal_features)]
@@ -50,6 +50,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         getFarmingTokenId => get_farming_token
         getDivisionSafetyConstant => get_division_safety_constant
         getMinimumFarmingEpoch => get_minimum_farming_epochs
+        extendLockPeriod => extend_lock_period
         mintJwlxmex => mint_jwlxmex
         enterFarm => enter_farm_endpoint
         claimUserRewards => claim_user_rewards

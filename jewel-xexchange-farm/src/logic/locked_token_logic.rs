@@ -1,4 +1,5 @@
-use crate::errors::ERROR_BAD_PAYMENT_TOKENS;
+use crate::constants::DEFAULT_LOCK_EPOCHS;
+use crate::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND};
 
 multiversx_sc::imports!();
 
@@ -13,21 +14,21 @@ pub trait LockedTokenLogicModule:
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
 {
     /// Endpoint that can extend the locking period of all the locked tokens to a specific epoch
-    // #[endpoint(extendLockPeriod)]
-    // fn extend_lock_period(&self) {
-    //     self.require_active();
+    #[endpoint(extendLockPeriod)]
+    fn extend_lock_period(&self) {
+        self.require_active();
+        require!(
+            !self.internal_locked_token().is_empty(),
+            ERROR_LOCKED_TOKENS_NOT_FOUND
+        );
 
-    //     require!(
-    //         !self.internal_locked_tokens().is_empty(),
-    //         ERROR_LOCKED_TOKENS_NOT_FOUND
-    //     );
-    //     // merge and extend lock to max
-    //     self.merge_and_extend_lock();
-    // }
+        // extend lock to max
+        let new_locked_token = self.lock_tokens(self.internal_locked_token().get(), DEFAULT_LOCK_EPOCHS);
+        self.internal_locked_token().set(new_locked_token);
 
-    // fn do_extend_lock_period(&self, token_payment: EsdtTokenPayment) ->EsdtTokenPayment {
-    //     self.lock_tokens(token_payment, DEFAULT_LOCK_EPOCHS)
-    // }
+        // update energy for all farms
+        self.update_farms_energy();
+    }
 
     #[payable("*")]
     #[endpoint(mintJwlxmex)]
