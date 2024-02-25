@@ -17,8 +17,14 @@ mod energy_update_proxy {
 #[multiversx_sc::module]
 pub trait EnergyUpdateInteractorModule:
     crate::storage::StorageModule
+    + permissions_module::PermissionsModule
+    + state_module::StateModule
+    + send_tokens_module::SendTokensModule
 {
+    #[endpoint(updateFarmsEnergy)]
     fn update_farms_energy(&self) {
+        self.require_active();
+        
         let energy_update_sc_address = self.energy_update_sc_address().get();
 
         let user = self.blockchain().get_sc_address();

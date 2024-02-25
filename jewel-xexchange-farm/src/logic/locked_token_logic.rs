@@ -53,10 +53,6 @@ pub trait LockedTokenLogicModule:
         // extend lock to max
         let new_locked_token = self.lock_tokens(self.internal_locked_token().get(), DEFAULT_LOCK_EPOCHS);
         self.internal_locked_token().set(new_locked_token);
-
-        // update energy for all farms
-        self.claim_fees_collector_rewards();
-        self.update_farms_energy();
     }
 
     #[payable("*")]
@@ -92,10 +88,6 @@ pub trait LockedTokenLogicModule:
         let new_internal_locked_token = self.merge_locked_tokens(xmex_payments);
         self.internal_locked_token().set(&new_internal_locked_token);
 
-        // update energy for all farms
-        self.claim_fees_collector_rewards();
-        self.update_farms_energy();
-
         payment_out
     }
 
@@ -124,10 +116,6 @@ pub trait LockedTokenLogicModule:
             }
         };
         self.internal_locked_token().set(&new_internal_locked_token);
-
-        // update energy for all farms
-        self.claim_fees_collector_rewards();
-        self.update_farms_energy();
         
         // mint and update state
         self.jwlxmex_supply().update(|v| *v += &mint_amount);
