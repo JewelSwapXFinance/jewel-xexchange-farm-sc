@@ -141,16 +141,14 @@ pub trait JewelXexchangeFarmContract:
         let mut user_reward_amounts_vec = ManagedVec::new();
         let mut pair_token_payments_vec = ManagedVec::new();
         for token_attributes in token_attributes_vec.iter() {
-            let token_amount = token_amounts_iter.next().unwrap();
+            let token_amount = token_amounts_iter.next().unwrap().clone_value();
             let farm_address = token_attributes.farm_address.clone();
-            let farm_token_payment = self.farm_token_payment(&farm_address).get();
-            let farm_unstaked_reserve = self.farm_unstaked_reserve(&farm_address).get();
 
             let pair_address = self.pair_address(&farm_address).get();
             let pair_context = self.call_pair_get_context(&pair_address, &farm_address);
 
             
-            let lp_token_amount = &farm_token_payment.amount + &farm_unstaked_reserve;
+            let lp_token_amount = token_amount.clone();
             let first_token_amount = &pair_context.first_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
             let second_token_amount = &pair_context.second_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
             let mut pair_token_payments = ManagedVec::new();
