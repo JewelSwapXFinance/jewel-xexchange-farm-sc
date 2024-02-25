@@ -68,12 +68,18 @@ pub trait JewelXexchangeFarmContract:
 
     #[view(viewStatsContext)]
     fn view_stats_context(&self) -> StatsContext<Self::Api> {
+        let internal_locked_token = if self.internal_locked_token().is_empty() {
+            EsdtTokenPayment::new(self.get_locked_token_id(), 0, BigUint::zero())
+        } else {
+            self.internal_locked_token().get()
+        };
+
         StatsContext {
             locked_xmex_reserve: self.locked_xmex_reserve().get(),
             jwlxmex_supply: self.jwlxmex_supply().get(),
             jwlxmex_pool_reserve: self.jwlxmex_pool_reserve().get(),
             sjwlxmex_pool_reserve: self.sjwlxmex_pool_reserve().get(),
-            internal_locked_token: self.internal_locked_token().get(),
+            internal_locked_token,
         }
     }
 
