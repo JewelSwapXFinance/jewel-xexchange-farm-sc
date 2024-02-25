@@ -50,6 +50,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         getFarmingTokenId => get_farming_token
         getDivisionSafetyConstant => get_division_safety_constant
         getMinimumFarmingEpoch => get_minimum_farming_epochs
+        claimFeesCollectorRewards => claim_fees_collector_rewards
         extendLockPeriod => extend_lock_period
         mintJwlxmex => mint_jwlxmex
         enterFarm => enter_farm_endpoint
@@ -57,7 +58,6 @@ multiversx_sc_wasm_adapter::endpoints! {
         unstakeFarm => unstake_farm
         unbondFarm => unbond_farm
         compound => compound
-        claimFeesCollectorRewards => claim_fees_collector_rewards
         stake => stake
         unstake => unstake
     )

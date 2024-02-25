@@ -1,4 +1,4 @@
-use crate::constants::DEFAULT_LOCK_EPOCHS;
+use crate::constants::{DEFAULT_LOCK_EPOCHS, FEE_TREASURY_ID};
 use crate::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND};
 
 multiversx_sc::imports!();
@@ -12,7 +12,35 @@ pub trait LockedTokenLogicModule:
     + crate::utils::UtilsModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
+    + crate::interactors::fee_collector_interactor::FeeCollectorInteractorModule
 {
+    #[endpoint(claimFeesCollectorRewards)]
+    fn claim_fees_collector_rewards(&self) -> ManagedVec<EsdtTokenPayment> {
+        self.require_active();
+
+        let mut rewards = self.call_fees_collector_claim();
+        let rewards_len = rewards.len();
+        if rewards_len == 0 {
+            return rewards;
+        }
+
+        let locked_token_id = self.get_locked_token_id();
+        // locked token rewards, if any, are always in the last position
+        let last_payment = rewards.get(rewards_len - 1);
+        if last_payment.token_identifier == locked_token_id {
+            let jwlxmex_payment = self.do_mint_jwlxmex(last_payment);
+            rewards.remove(rewards_len - 1);
+            rewards.push(jwlxmex_payment);
+        }
+
+        self.send_multiple_tokens_if_not_zero(
+            &self.fee_address(FEE_TREASURY_ID).get(),
+            &rewards
+        );
+
+        rewards
+    }
+
     /// Endpoint that can extend the locking period of all the locked tokens to a specific epoch
     #[endpoint(extendLockPeriod)]
     fn extend_lock_period(&self) {
@@ -27,6 +55,7 @@ pub trait LockedTokenLogicModule:
         self.internal_locked_token().set(new_locked_token);
 
         // update energy for all farms
+        self.claim_fees_collector_rewards();
         self.update_farms_energy();
     }
 
@@ -64,6 +93,7 @@ pub trait LockedTokenLogicModule:
         self.internal_locked_token().set(&new_internal_locked_token);
 
         // update energy for all farms
+        self.claim_fees_collector_rewards();
         self.update_farms_energy();
 
         payment_out
@@ -96,6 +126,7 @@ pub trait LockedTokenLogicModule:
         self.internal_locked_token().set(&new_internal_locked_token);
 
         // update energy for all farms
+        self.claim_fees_collector_rewards();
         self.update_farms_energy();
         
         // mint and update state
