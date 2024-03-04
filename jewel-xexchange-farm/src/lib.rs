@@ -93,6 +93,7 @@ pub trait JewelXexchangeFarmContract:
         let mut pair_token_ids = ManagedVec::new();
         pair_token_ids.push(pair_context.first_token_id.clone());
         pair_token_ids.push(pair_context.second_token_id.clone());
+        pair_token_ids.push(pair_context.lp_token_id.clone());
 
         let lp_token_amount = &farm_token_payment.amount + &farm_unstaked_reserve;
         let first_token_amount = &pair_context.first_token_reserve * &lp_token_amount / &pair_context.lp_token_supply;
@@ -100,6 +101,7 @@ pub trait JewelXexchangeFarmContract:
         let mut pair_token_amounts = ManagedVec::new();
         pair_token_amounts.push(first_token_amount);
         pair_token_amounts.push(second_token_amount);
+        pair_token_amounts.push(lp_token_amount);
 
         FarmContext {
             farm_token_id: self.get_farm_token(&farm_address),
