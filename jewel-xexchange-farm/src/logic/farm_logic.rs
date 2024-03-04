@@ -47,29 +47,30 @@ pub trait FarmLogicModule:
             &original_payments,
         );
 
-        // balance tokens for providing liquidity
-        (first_amount, second_amount) = self.do_balance_liquidity(
-            &pair_context,
-            &first_amount,
-            &second_amount ,
-        );
-
-        // add liquidity to DEX pool and get LP token
-        // let (received_lp_token_amount, pending_first_token_amount, pending_second_token_amount) = 
-        let pair_add_liq_result = self.call_pair_add_liquidity(
-            pair_address,
-            EsdtTokenPayment::new(pair_context.first_token_id.clone(), 0, first_amount),
-            EsdtTokenPayment::new(pair_context.second_token_id.clone(), 0, second_amount),
-        );
-        lp_token_amount += &pair_add_liq_result.lp_tokens.amount;
-
-        // send remains back to the caller
         let mut payments_out = ManagedVec::new();
-        if pair_add_liq_result.first_tokens_remaining.amount > 0 {
-            payments_out.push(pair_add_liq_result.first_tokens_remaining);
-        }
-        if pair_add_liq_result.second_tokens_remaining.amount > 0 {
-            payments_out.push(pair_add_liq_result.second_tokens_remaining);
+        // add liquidity to DEX pool and get LP token
+        if first_amount != 0 && second_amount != 0 {
+            // balance tokens for providing liquidity
+            (first_amount, second_amount) = self.do_balance_liquidity(
+                &pair_context,
+                &first_amount,
+                &second_amount,
+            );
+            
+            let pair_add_liq_result = self.call_pair_add_liquidity(
+                pair_address,
+                EsdtTokenPayment::new(pair_context.first_token_id.clone(), 0, first_amount),
+                EsdtTokenPayment::new(pair_context.second_token_id.clone(), 0, second_amount),
+            );
+            lp_token_amount += &pair_add_liq_result.lp_tokens.amount;
+
+            // send remains back to the caller
+            if pair_add_liq_result.first_tokens_remaining.amount > 0 {
+                payments_out.push(pair_add_liq_result.first_tokens_remaining);
+            }
+            if pair_add_liq_result.second_tokens_remaining.amount > 0 {
+                payments_out.push(pair_add_liq_result.second_tokens_remaining);
+            }
         }
 
         //
