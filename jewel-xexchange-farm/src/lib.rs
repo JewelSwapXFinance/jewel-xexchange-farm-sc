@@ -156,6 +156,7 @@ pub trait JewelXexchangeFarmContract:
             let mut pair_token_payments = ManagedVec::new();
             pair_token_payments.push(EsdtTokenPayment::new(pair_context.first_token_id.clone(), 0, first_token_amount));
             pair_token_payments.push(EsdtTokenPayment::new(pair_context.second_token_id.clone(), 0, second_token_amount));
+            pair_token_payments.push(EsdtTokenPayment::new(pair_context.lp_token_id.clone(), 0, lp_token_amount));  // add LP token at the end
             pair_token_payments_vec.push(pair_token_payments);
 
             //
