@@ -49,7 +49,7 @@ pub trait FarmLogicModule:
 
         let mut payments_out = ManagedVec::new();
         // add liquidity to DEX pool and get LP token
-        if first_amount != 0 && second_amount != 0 {
+        if first_amount != 0 || second_amount != 0 {
             // balance tokens for providing liquidity
             (first_amount, second_amount) = self.do_balance_liquidity(
                 &pair_context,
