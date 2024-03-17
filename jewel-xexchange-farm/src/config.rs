@@ -158,6 +158,48 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
         self.farm_addresses().insert(farm_address);
     }
 
+    #[endpoint(updateFarm)]
+    fn update_farm(
+        &self,
+        farm_address: ManagedAddress,   // farm
+        pair_address: ManagedAddress,   // swap pool
+        min_deposit_base_token: TokenIdentifier,
+        min_deposit_base_amount: BigUint,
+    ) {
+        self.require_caller_has_owner_or_admin_permissions();
+
+        // validation
+        {
+            let farm_fti = self.get_farming_token(&farm_address);
+            let pair_lpti = self.call_pair_get_lp_token_id(&pair_address);
+            require!(
+                farm_fti == pair_lpti,
+                "add_farms: farm and pair do not have the same token. ({}, {})",
+                farm_fti, pair_lpti
+            );
+            let pair_first_token_id = self.call_pair_get_first_token_id(&pair_address);
+            let pair_second_token_id = self.call_pair_get_second_token_id(&pair_address);
+            require!(
+                min_deposit_base_token == pair_first_token_id || min_deposit_base_token == pair_second_token_id,
+                "add_farms: Bad min_deposit_base_token. ({}, {}, {})",
+                min_deposit_base_token, pair_first_token_id,pair_second_token_id
+            );
+        }
+
+        require!(self.farm_addresses().contains(&farm_address), "farm does not exist");
+        self.require_sc_address(&farm_address);
+
+        self.farm_token_payment(&farm_address).set(EsdtTokenPayment::new(
+            self.get_farm_token(&farm_address),
+            0,
+            BigUint::zero(),
+        ));
+        self.pair_address(&farm_address).set(pair_address);
+        self.min_deposit_base_token(&farm_address).set(&min_deposit_base_token);
+        self.min_deposit_base_amount(&farm_address).set(&min_deposit_base_amount);
+        self.farm_addresses().insert(farm_address);
+    }
+
     /// Endpoint that allows the owner or a trustworthy admin address to remove a farm, if no funds were deposited
     /// It can be updated to have a more enforcing approach, by properly sending the funds back to the users, before removing the farm
     #[endpoint(removeFarm)]

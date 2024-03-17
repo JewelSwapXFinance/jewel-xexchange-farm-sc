@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           41
+// Endpoints:                           42
 // Async Callback:                       1
-// Total number of exported functions:  43
+// Total number of exported functions:  44
 
 #![no_std]
 #![allow(internal_features)]
@@ -43,6 +43,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         registerSjwlxmexToken => register_sjwlxmex_token
         setFeeDistribution => set_fee_distribution
         addFarm => add_farm
+        updateFarm => update_farm
         removeFarm => remove_farm
         setMinDepositValues => set_min_deposit_values
         getLockOptions => get_lock_options
