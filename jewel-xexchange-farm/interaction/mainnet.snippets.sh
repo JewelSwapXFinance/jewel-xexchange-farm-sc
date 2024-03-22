@@ -1,7 +1,7 @@
 PROXY=https://gateway.multiversx.com
 CHAIN_ID="1"
-WALLET="../wallets/shard1-odin.pem"
-ADDRESS=$(mxpy data load --key=address-mainnet)
+WALLET="./wallets/wallet.pem"
+# ADDRESS=$(mxpy data load --key=address-mainnet)
 BYTECODE="./output/jewel-xexchange-farm.wasm"
 ######################################################################
 
@@ -22,8 +22,28 @@ deploy() {
 }
 
 upgrade() {
-    echo "${ADDRESS}"
-    mxpy --verbose contract upgrade ${ADDRESS} --bytecode=${BYTECODE} --recall-nonce --pem=${WALLET} --send --outfile="upgrade.json" --proxy=${PROXY} --chain=${CHAIN_ID} \
+    # echo "${ADDRESS}"
+    mxpy --verbose contract upgrade "erd1qqqqqqqqqqqqqpgq9slqavjm7pglxgzuskwlvnq53gnk02vndfysq95mpq" --bytecode=${BYTECODE} --recall-nonce --pem=${WALLET} --send --outfile="upgrade.json" --proxy=${PROXY} --chain=${CHAIN_ID} \
     --gas-limit=${DEPLOY_GAS_LIMIT} \
     --metadata-payable-by-sc
+}
+
+NEW_ADDRESS="erd1rzv9c5wps2e78lpdq6pf9qkx5wlkr2yceuynmsd98hm3gtp8vmuse6y69m"
+NEW_ADDRESS_ONLY_HEX="$(mxpy wallet bech32 --decode ${NEW_ADDRESS})"
+transferOwnerShipBackToWorking() {
+    mxpy --verbose tx new --receiver "erd1qqqqqqqqqqqqqpgq9slqavjm7pglxgzuskwlvnq53gnk02vndfysq95mpq" \
+    --recall-nonce --ledger --ledger-account-index 0 \
+    --gas-limit=6000000 \
+    --data="ChangeOwnerAddress@${NEW_ADDRESS_ONLY_HEX}" \
+    --send --proxy=${PROXY} --chain=${CHAIN_ID}
+}
+
+LEDGER_ADDRESS="erd1yd9ncw6fh62ses6xrnptqdwg462dx7w3evtzrhp87klaja08k56s5t6aqp"
+LEDGER_ADDRESS_ONLY_HEX="$(mxpy wallet bech32 --decode ${LEDGER_ADDRESS})"
+transferOwnerShip() {
+    mxpy --verbose tx new --receiver "erd1qqqqqqqqqqqqqpgq9slqavjm7pglxgzuskwlvnq53gnk02vndfysq95mpq" \
+    --recall-nonce --pem=${WALLET} \
+    --gas-limit=6000000 \
+    --data="ChangeOwnerAddress@${LEDGER_ADDRESS_ONLY_HEX}" \
+    --send --proxy=${PROXY} --chain=${CHAIN_ID}
 }
