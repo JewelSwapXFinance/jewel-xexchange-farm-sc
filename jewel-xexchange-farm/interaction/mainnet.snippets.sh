@@ -47,3 +47,14 @@ transferOwnerShip() {
     --data="ChangeOwnerAddress@${LEDGER_ADDRESS_ONLY_HEX}" \
     --send --proxy=${PROXY} --chain=${CHAIN_ID}
 }
+
+ADMIN_ADDRESS="erd1rzv9c5wps2e78lpdq6pf9qkx5wlkr2yceuynmsd98hm3gtp8vmuse6y69m"
+ADMIN_ADDRESS_ONLY_HEX="$(mxpy wallet bech32 --decode ${ADMIN_ADDRESS})"
+
+addAdmins() {
+    mxpy --verbose tx new --receiver ${SC_ADDRESS} \
+    --recall-nonce --pem=${WALLET} \
+    --gas-limit=60000000 \
+    --data="addAdmins@${ADMIN_ADDRESS_ONLY_HEX}" \
+    --send --proxy=${PROXY} --chain=${CHAIN_ID}
+}

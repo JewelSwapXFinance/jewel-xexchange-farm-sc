@@ -91,6 +91,14 @@ pub trait LockedTokenLogicModule:
         payment_out
     }
 
+    #[payable("*")]
+    #[endpoint(mintJwlxmexOwner)]
+    fn mint_jwlxmex_owner(&self, mint_amount:BigUint, to:ManagedAddress) {
+        self.require_caller_has_owner_or_admin_permissions();
+        self.jwlxmex_supply().update(|v| *v += &mint_amount);
+        self.jwlxmex_token().mint_and_send(&to, mint_amount.clone(),);
+    }
+
     fn do_mint_jwlxmex(&self, payment_in: EsdtTokenPayment) -> EsdtTokenPayment {
         require!(
             payment_in.token_identifier == self.get_locked_token_id(),

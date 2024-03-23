@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           42
+// Endpoints:                           43
 // Async Callback:                       1
-// Total number of exported functions:  44
+// Total number of exported functions:  45
 
 #![no_std]
 #![allow(internal_features)]
@@ -55,6 +55,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         claimFeesCollectorRewards => claim_fees_collector_rewards
         extendLockPeriod => extend_lock_period
         mintJwlxmex => mint_jwlxmex
+        mintJwlxmexOwner => mint_jwlxmex_owner
         enterFarm => enter_farm_endpoint
         claimUserRewards => claim_user_rewards
         unstakeFarm => unstake_farm
