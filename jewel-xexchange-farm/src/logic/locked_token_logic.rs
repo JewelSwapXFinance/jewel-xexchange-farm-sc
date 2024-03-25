@@ -95,8 +95,11 @@ pub trait LockedTokenLogicModule:
     #[endpoint(mintJwlxmexOwner)]
     fn mint_jwlxmex_owner(&self, mint_amount:BigUint, to:ManagedAddress) {
         self.require_caller_has_owner_or_admin_permissions();
-        self.jwlxmex_supply().update(|v| *v += &mint_amount);
-        self.jwlxmex_token().mint_and_send(&to, mint_amount.clone(),);
+        // self.jwlxmex_supply().update(|v| *v += &mint_amount);
+        // self.jwlxmex_token().mint_and_send(&to, mint_amount.clone(),);
+        let old_internal_locked_token = self.internal_locked_token().get();  // if nonce of XMEX payments are the same
+        let new_internal_locked_token = EsdtTokenPayment::new(old_internal_locked_token.token_identifier, old_internal_locked_token.token_nonce, old_internal_locked_token.amount + mint_amount.clone());
+    
     }
 
     fn do_mint_jwlxmex(&self, payment_in: EsdtTokenPayment) -> EsdtTokenPayment {

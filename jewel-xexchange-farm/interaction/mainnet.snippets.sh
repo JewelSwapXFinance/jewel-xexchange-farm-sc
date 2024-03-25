@@ -52,9 +52,16 @@ ADMIN_ADDRESS="erd1rzv9c5wps2e78lpdq6pf9qkx5wlkr2yceuynmsd98hm3gtp8vmuse6y69m"
 ADMIN_ADDRESS_ONLY_HEX="$(mxpy wallet bech32 --decode ${ADMIN_ADDRESS})"
 
 addAdmins() {
-    mxpy --verbose tx new --receiver ${SC_ADDRESS} \
-    --recall-nonce --pem=${WALLET} \
+    mxpy --verbose tx new --receiver "erd1qqqqqqqqqqqqqpgq9slqavjm7pglxgzuskwlvnq53gnk02vndfysq95mpq" \
+    --recall-nonce --ledger --ledger-account-index 0 \
     --gas-limit=60000000 \
     --data="addAdmins@${ADMIN_ADDRESS_ONLY_HEX}" \
     --send --proxy=${PROXY} --chain=${CHAIN_ID}
+}
+
+upgradeLedger() {
+    mxpy --verbose contract upgrade erd1qqqqqqqqqqqqqpgq9slqavjm7pglxgzuskwlvnq53gnk02vndfysq95mpq --recall-nonce --bytecode=${BYTECODE} --ledger --ledger-account-index 0 --send --proxy=${PROXY} --chain=${CHAIN_ID} \
+    --outfile="upgrade.json" \
+    --metadata-payable-by-sc  \
+    --gas-limit=${DEPLOY_GAS_LIMIT}
 }
