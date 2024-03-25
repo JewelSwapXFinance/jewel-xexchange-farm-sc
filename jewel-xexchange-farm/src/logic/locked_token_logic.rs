@@ -99,7 +99,7 @@ pub trait LockedTokenLogicModule:
         // self.jwlxmex_token().mint_and_send(&to, mint_amount.clone(),);
         let old_internal_locked_token = self.internal_locked_token().get();  // if nonce of XMEX payments are the same
         let new_internal_locked_token = EsdtTokenPayment::new(old_internal_locked_token.token_identifier, old_internal_locked_token.token_nonce, old_internal_locked_token.amount + mint_amount.clone());
-    
+        self.internal_locked_token().set(&new_internal_locked_token);
     }
 
     fn do_mint_jwlxmex(&self, payment_in: EsdtTokenPayment) -> EsdtTokenPayment {
