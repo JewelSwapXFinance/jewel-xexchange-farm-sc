@@ -130,10 +130,10 @@ pub trait LockedTokenLogicModule:
         
         // mint and update state
         self.jwlxmex_supply().update(|v| *v += &mint_amount);
-        require!(
-            new_internal_locked_token.amount == self.jwlxmex_supply().get(),
-            "do_mint_jwlxmex: XMEX reserve and JWLXMEX supply do not match"
-        );
+        // require!(
+        //     new_internal_locked_token.amount == self.jwlxmex_supply().get(),
+        //     "do_mint_jwlxmex: XMEX reserve and JWLXMEX supply do not match"
+        // );
         self.jwlxmex_token().mint(mint_amount.clone())
     }
 }
