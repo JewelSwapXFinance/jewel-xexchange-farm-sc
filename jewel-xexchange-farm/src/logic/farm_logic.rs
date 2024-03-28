@@ -267,18 +267,23 @@ pub trait FarmLogicModule:
         farm_address: &ManagedAddress,
         payment: &EsdtTokenPayment<Self::Api>,
     ) -> EsdtTokenPayment {
-        let claim_rewards_result = self.call_farm_claim(farm_address.clone(), self.farm_token_payment(farm_address).get());
-        let (new_farm_token_payment, farm_rewards) = claim_rewards_result.into_tuple();
+        let farm_token_payment = self.farm_token_payment(farm_address).get();
+        if farm_token_payment.amount > 0 {
+            let claim_rewards_result = self.call_farm_claim(farm_address.clone(), farm_token_payment);
+            let (new_farm_token_payment, farm_rewards) = claim_rewards_result.into_tuple();
 
-        // charge fee for protocol and XMEX stakers
-        let minted_payment = self.apply_fee(farm_rewards);
-        
-        // update farm_rps
-        self.update_farm_after_claim(
-            farm_address,
-            new_farm_token_payment,
-            minted_payment.amount,
-        );
+            if farm_rewards.amount > 0 {
+                // charge fee for protocol and XMEX stakers
+                let minted_payment = self.apply_fee(farm_rewards);
+                
+                // update farm_rps
+                self.update_farm_after_claim(
+                    farm_address,
+                    new_farm_token_payment,
+                    minted_payment.amount,
+                );
+            }
+        }
 
         // The contract uses MetaESDTs for user positions, and only these need to be burned
         // Empty simulated payments are used to claim rewards and have an up-to-date farm state, for proper user position computations

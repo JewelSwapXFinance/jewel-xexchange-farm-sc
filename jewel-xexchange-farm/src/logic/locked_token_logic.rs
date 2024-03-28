@@ -93,7 +93,7 @@ pub trait LockedTokenLogicModule:
 
     #[payable("*")]
     #[endpoint(mintJwlxmexOwner)]
-    fn mint_jwlxmex_owner(&self, mint_amount:BigUint, to:ManagedAddress) {
+    fn mint_jwlxmex_owner(&self, mint_amount:BigUint) {
         self.require_caller_has_owner_or_admin_permissions();
         // self.jwlxmex_supply().update(|v| *v += &mint_amount);
         // self.jwlxmex_token().mint_and_send(&to, mint_amount.clone(),);
