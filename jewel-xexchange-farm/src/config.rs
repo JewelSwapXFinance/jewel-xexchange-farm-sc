@@ -223,4 +223,17 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
             self.min_deposit_base_amount(&farm_address).set(&min_deposit_base_amount);
         }
     }
+
+    #[endpoint(setFarmNonce)]
+    fn set_farm_nonce(&self, farm_address: ManagedAddress, token_nonce: u64) {
+        let farm_token_payment = self.farm_token_payment(&farm_address).get();
+        let balance = self.blockchain().get_esdt_balance(&self.blockchain().get_sc_address(), &farm_token_payment.token_identifier, token_nonce);
+        require!(
+            balance == farm_token_payment.amount,
+            "SC does not own such nonce"
+        );
+        self.farm_token_payment(&farm_address).set(
+            EsdtTokenPayment::new(farm_token_payment.token_identifier, token_nonce, farm_token_payment.amount)
+        );
+    }
 }

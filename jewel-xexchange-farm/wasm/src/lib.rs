@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           43
+// Endpoints:                           44
 // Async Callback:                       1
-// Total number of exported functions:  45
+// Total number of exported functions:  46
 
 #![no_std]
 #![allow(internal_features)]
@@ -46,6 +46,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         updateFarm => update_farm
         removeFarm => remove_farm
         setMinDepositValues => set_min_deposit_values
+        setFarmNonce => set_farm_nonce
         getLockOptions => get_lock_options
         updateFarmsEnergy => update_farms_energy
         getFarmTokenId => get_farm_token

@@ -272,17 +272,13 @@ pub trait FarmLogicModule:
             let claim_rewards_result = self.call_farm_claim(farm_address.clone(), farm_token_payment);
             let (new_farm_token_payment, farm_rewards) = claim_rewards_result.into_tuple();
 
-            if farm_rewards.amount > 0 {
-                // charge fee for protocol and XMEX stakers
-                let minted_payment = self.apply_fee(farm_rewards);
-                
-                // update farm_rps
-                self.update_farm_after_claim(
-                    farm_address,
-                    new_farm_token_payment,
-                    minted_payment.amount,
-                );
-            }
+            let minted_payment = self.apply_fee(farm_rewards);
+            // update farm_rps
+            self.update_farm_after_claim(
+                farm_address,
+                new_farm_token_payment,
+                minted_payment.amount,
+            );
         }
 
         // The contract uses MetaESDTs for user positions, and only these need to be burned
