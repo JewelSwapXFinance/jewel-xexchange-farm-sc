@@ -227,6 +227,9 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
     #[endpoint(setFarmNonce)]
     fn set_farm_nonce(&self, farm_address: ManagedAddress) {
         let farm_token_payment = self.farm_token_payment(&farm_address).get();
+        if farm_token_payment.amount == 0 {
+            return;
+        }
         let new_token_nonce = farm_token_payment.token_nonce + 1;
         let balance = self.blockchain().get_esdt_balance(&self.blockchain().get_sc_address(), &farm_token_payment.token_identifier, new_token_nonce);
         require!(
