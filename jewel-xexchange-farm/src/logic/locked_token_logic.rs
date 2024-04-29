@@ -92,6 +92,31 @@ pub trait LockedTokenLogicModule:
     }
 
     #[payable("*")]
+    #[endpoint(mintJwlxmexFromMex)]
+    fn mint_jwlxmex_from_mex(&self) -> EsdtTokenPayment {
+        self.require_active();
+
+        // lock MEX for XMEX
+        let payment_in = self.call_value().single_esdt();
+        let new_locked_token = self.lock_tokens(payment_in, DEFAULT_LOCK_EPOCHS);
+        
+        // mint JWLXMEX
+        let payment_out = self.jwlxmex_token().mint_and_send(&self.blockchain().get_caller(), new_locked_token.amount.clone());
+        self.jwlxmex_supply().update(|v| *v += &new_locked_token.amount);
+        self.locked_xmex_reserve().update(|v| *v += &new_locked_token.amount);
+
+        // merge
+        let mut xmex_payments = ManagedVec::from_single_item(new_locked_token);
+        if !self.internal_locked_token().is_empty() {
+            xmex_payments.push(self.internal_locked_token().get());
+        }
+        let new_internal_locked_token = self.merge_locked_tokens(xmex_payments);
+        self.internal_locked_token().set(&new_internal_locked_token);
+
+        payment_out
+    }
+
+    #[payable("*")]
     #[endpoint(mintJwlxmexOwner)]
     fn mint_jwlxmex_owner(&self, mint_amount:BigUint) {
         self.require_caller_has_owner_or_admin_permissions();
