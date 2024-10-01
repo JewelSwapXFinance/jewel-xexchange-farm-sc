@@ -63,5 +63,8 @@ upgradeLedger() {
     mxpy --verbose contract upgrade erd1qqqqqqqqqqqqqpgq9slqavjm7pglxgzuskwlvnq53gnk02vndfysq95mpq --recall-nonce --bytecode=${BYTECODE} --ledger --ledger-account-index 0 --send --proxy=${PROXY} --chain=${CHAIN_ID} \
     --outfile="upgrade.json" \
     --metadata-payable-by-sc  \
+    --guardian erd1h4lz5wqr2hmh87502fqtjg5af7yh97wusk5fa3a2ktgkx9a0t84qj5v9dv \
+    --guardian-service-url https://tools.multiversx.com/guardian \
+    --guardian-2fa-code 601913 --version 2 --options 3 \
     --gas-limit=${DEPLOY_GAS_LIMIT}
 }

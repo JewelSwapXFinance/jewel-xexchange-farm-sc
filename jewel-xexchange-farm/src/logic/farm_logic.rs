@@ -227,7 +227,7 @@ pub trait FarmLogicModule:
         self.claim_and_compute_user_rewards(&farm_address, &empty_payment);
 
         let exit_farm_result = self.call_exit_farm(farm_address.clone(), unstake_payment);
-        let (farming_tokens, locked_rewards_payment, _) = exit_farm_result.into_tuple();
+        let (farming_tokens, locked_rewards_payment) = exit_farm_result.into_tuple();
 
         self.farm_unstaked_reserve(&farm_address).update(|v| *v -= &payment.amount);
 

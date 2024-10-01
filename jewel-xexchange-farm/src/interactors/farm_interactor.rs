@@ -3,7 +3,7 @@ multiversx_sc::imports!();
 pub type DoubleMultiPayment<M> = MultiValue2<EsdtTokenPayment<M>, EsdtTokenPayment<M>>;
 pub type ClaimRewardsResultType<M> = DoubleMultiPayment<M>;
 pub type EnterFarmResultType<M> = DoubleMultiPayment<M>;
-pub type ExitFarmWithPartialPosResultType<M> = MultiValue3<EsdtTokenPayment<M>, EsdtTokenPayment<M>, EsdtTokenPayment<M>>;
+pub type ExitFarmWithPartialPosResultType<M> = DoubleMultiPayment<M>;
 
 use crate::{common::Epoch, contexts::common::PaymentsVec, errors::ERROR_DIVISION_CONSTANT_VALUE};
 
@@ -45,7 +45,6 @@ mod farm_with_locked_rewards_proxy {
         #[endpoint(exitFarm)]
         fn exit_farm_endpoint(
             &self,
-            exit_amount: BigUint,
             opt_orig_caller: OptionalValue<ManagedAddress>,
         ) -> ExitFarmWithPartialPosResultType<Self::Api>;
     }
@@ -76,7 +75,7 @@ pub trait FarmInteractorModule:
     ) -> ExitFarmWithPartialPosResultType<Self::Api> {
         self.farm_with_locked_rewards_proxy(farm_address)
             .exit_farm_endpoint(
-                farm_tokens.amount.clone(),
+
                 OptionalValue::<ManagedAddress>::None,
             )
             .with_esdt_transfer(farm_tokens)
