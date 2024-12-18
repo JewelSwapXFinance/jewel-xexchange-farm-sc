@@ -240,4 +240,14 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
             EsdtTokenPayment::new(farm_token_payment.token_identifier, new_token_nonce, farm_token_payment.amount)
         );
     }
+
+    #[endpoint(setJewelSwapRouterAddress)]
+    fn set_jewel_swap_router_address(
+        &self,
+        jewel_swap_router_address: ManagedAddress,
+    ) {
+        self.require_caller_has_owner_or_admin_permissions();
+
+        self.jewel_swap_router_address().set(&jewel_swap_router_address);
+    }
 }

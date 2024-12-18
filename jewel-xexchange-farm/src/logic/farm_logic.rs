@@ -23,6 +23,7 @@ pub trait FarmLogicModule:
     + crate::interactors::fee_collector_interactor::FeeCollectorInteractorModule
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
+    + crate::interactors::jewel_swap_router_interactor::JewelSwapRouterInteractorModule
     + crate::interactors::pair_interactor::PairInteractorModule
     + crate::logic::locked_token_logic::LockedTokenLogicModule
     + crate::logic::zap::ZapLogicModule

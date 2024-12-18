@@ -1,4 +1,4 @@
-use crate::constants::{DEFAULT_LOCK_EPOCHS, FEE_TREASURY_ID};
+use crate::constants::{DEFAULT_LOCK_EPOCHS, FEE_TREASURY_ID, MAX_PERCENTAGE};
 use crate::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND};
 
 multiversx_sc::imports!();
@@ -13,15 +13,16 @@ pub trait LockedTokenLogicModule:
     + crate::interactors::locked_token_interactor::LockedTokenInteractorModule
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
     + crate::interactors::fee_collector_interactor::FeeCollectorInteractorModule
+    + crate::interactors::jewel_swap_router_interactor::JewelSwapRouterInteractorModule
 {
     #[endpoint(claimFeesCollectorRewards)]
-    fn claim_fees_collector_rewards(&self) -> ManagedVec<EsdtTokenPayment> {
+    fn claim_fees_collector_rewards(&self) {
         self.require_active();
 
         let mut rewards = self.call_fees_collector_claim();
         let rewards_len = rewards.len();
         if rewards_len == 0 {
-            return rewards;
+            return;
         }
 
         let locked_token_id = self.get_locked_token_id();
@@ -33,12 +34,48 @@ pub trait LockedTokenLogicModule:
             rewards.push(jwlxmex_payment);
         }
 
+        // swap all swappable coins to JWLXMEX
+        // and gather non-swappable coins
+        let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
+        let mut jwlxmex_amount = BigUint::zero();
+        let mut remain_payments = ManagedVec::new();
+        for payment in rewards.iter() {
+            if self.jsr_is_valid_swap_route(&payment.token_identifier, &jwlxmex_token_id) {
+                let payment_out = self.jsr_swap(
+                    &payment.token_identifier,
+                    &jwlxmex_token_id,
+                    &payment.amount
+                );
+                jwlxmex_amount += &payment_out.amount;
+            } else {
+                remain_payments.push(payment);
+            }
+        }
+
+        // if there is JWLXMEX rewards
+        if jwlxmex_amount > 0 {
+            // compute distribution amounts
+            let compounding_amount = &jwlxmex_amount * 70_000u64 / MAX_PERCENTAGE;
+            let stakers_amount = &jwlxmex_amount * 15_000u64 / MAX_PERCENTAGE;
+            let mut treasury_amount = &jwlxmex_amount - &compounding_amount - &stakers_amount;
+
+            // compound
+            // TODO
+            treasury_amount += compounding_amount;
+
+            // for stakers
+            self.jwlxmex_pool_reserve().update(|v| *v += &stakers_amount);
+
+            // treasury
+            // add payment to remain_payments vec which will be sent to Treasury
+            remain_payments.push(EsdtTokenPayment::new(jwlxmex_token_id, 0, treasury_amount));
+        }
+
+        // send non-swappable coins to Treasury
         self.send_multiple_tokens_if_not_zero(
             &self.fee_address(FEE_TREASURY_ID).get(),
-            &rewards
+            &remain_payments
         );
-
-        rewards
     }
 
     /// Endpoint that can extend the locking period of all the locked tokens to a specific epoch

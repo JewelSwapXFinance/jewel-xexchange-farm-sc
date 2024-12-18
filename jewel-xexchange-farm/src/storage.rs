@@ -78,4 +78,8 @@ pub trait StorageModule
     //
     #[storage_mapper("internal_locked_token")]
     fn internal_locked_token(&self) -> SingleValueMapper<EsdtTokenPayment>;
+
+    //
+    #[storage_mapper("jewel_swap_router_address")]
+    fn jewel_swap_router_address(&self) -> SingleValueMapper<ManagedAddress>;
 }
