@@ -61,4 +61,16 @@ pub trait StakeLogicModule:
 
         payment_out
     }
+
+    #[payable("*")]
+    #[endpoint(addStakingRewards)]
+    fn add_staking_rewards(&self) {
+        let payment = self.call_value().single_esdt();
+        require!(
+            payment.token_identifier == self.jwlxmex_token().get_token_id(),
+            ERROR_BAD_PAYMENT_TOKENS,
+        );
+
+        self.jwlxmex_pool_reserve().update(|v| *v += &payment.amount);
+    }
 }
