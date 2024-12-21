@@ -89,4 +89,8 @@ pub trait StorageModule
     
     #[storage_mapper("wegld_token_id")]
     fn wegld_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
+
+    #[view(getRewards)]
+    #[storage_mapper("rewards")]
+    fn rewards(&self) -> VecMapper<EsdtTokenPayment>;
 }

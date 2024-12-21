@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           48
+// Endpoints:                           50
 // Async Callback:                       1
-// Total number of exported functions:  50
+// Total number of exported functions:  52
 
 #![no_std]
 #![allow(internal_features)]
@@ -36,6 +36,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         setActive => set_active_endpoint
         setInactive => set_inactive_endpoint
         getState => state
+        getRewards => rewards
         initConfig => init_config
         registerWrappedFarmToken => register_wrapped_farm_token
         registerUnstakeFarmToken => register_unstake_farm_token
@@ -56,6 +57,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         getDivisionSafetyConstant => get_division_safety_constant
         getMinimumFarmingEpoch => get_minimum_farming_epochs
         claimFeesCollectorRewards => claim_fees_collector_rewards
+        distributeRewards => distribute_rewards
         extendLockPeriod => extend_lock_period
         mintJwlxmex => mint_jwlxmex
         mintJwlxmexFromMex => mint_jwlxmex_from_mex

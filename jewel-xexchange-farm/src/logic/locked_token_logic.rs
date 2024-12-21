@@ -34,6 +34,35 @@ pub trait LockedTokenLogicModule:
             rewards.push(jwlxmex_payment);
         }
 
+        let mut rewards_mapper = self.rewards();
+        for reward in rewards.iter() {
+            rewards_mapper.push(&reward);
+        }
+    }
+
+    #[endpoint(distributeRewards)]
+    fn distribute_rewards(&self, count: usize) {
+        self.require_active();
+
+        // extract a given number of reward payments from rewards VecMapper
+        let mut rewards_mapper = self.rewards();
+        let n = rewards_mapper.len();
+        require!(
+            n > 0,
+            "[distribute_rewards] empty rewards"
+        );
+        let mut rewards: ManagedVec<EsdtTokenPayment> = ManagedVec::new();
+        for i in 0..count {
+            if i <= n {
+                break;
+            }
+
+            let index = n - i;
+            let reward = rewards_mapper.get(index);
+            rewards_mapper.swap_remove(index);
+            rewards.push(reward);
+        }
+
         // swap all swappable coins to JWLXMEX
         // and gather non-swappable coins
         let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
