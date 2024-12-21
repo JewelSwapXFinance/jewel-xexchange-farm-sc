@@ -53,10 +53,11 @@ pub trait LockedTokenLogicModule:
         );
         let mut rewards: ManagedVec<EsdtTokenPayment> = ManagedVec::new();
         for i in 0..count {
-            if i <= n {
+            if i >= n {
                 break;
             }
 
+            // pop from the last item
             let index = n - i;
             let reward = rewards_mapper.get(index);
             rewards_mapper.swap_remove(index);
