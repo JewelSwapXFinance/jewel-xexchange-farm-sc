@@ -5,9 +5,9 @@
 ////////////////////////////////////////////////////
 
 // Init:                                 1
-// Endpoints:                           47
+// Endpoints:                           48
 // Async Callback:                       1
-// Total number of exported functions:  49
+// Total number of exported functions:  50
 
 #![no_std]
 #![allow(internal_features)]
@@ -48,6 +48,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         setMinDepositValues => set_min_deposit_values
         setFarmNonce => set_farm_nonce
         setJewelSwapRouterAddress => set_jewel_swap_router_address
+        setConfigV2 => set_config_v2
         getLockOptions => get_lock_options
         updateFarmsEnergy => update_farms_energy
         getFarmTokenId => get_farm_token

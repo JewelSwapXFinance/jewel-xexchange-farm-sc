@@ -37,10 +37,28 @@ pub trait LockedTokenLogicModule:
         // swap all swappable coins to JWLXMEX
         // and gather non-swappable coins
         let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
+        let wegld_token_id = self.wegld_token_id().get();
+        let mex_token_id = self.mex_token_id().get();
         let mut jwlxmex_amount = BigUint::zero();
+        let mut wegld_amount = BigUint::zero();
+        let mut mex_amount = BigUint::zero();
         let mut remain_payments = ManagedVec::new();
         for payment in rewards.iter() {
-            if self.jsr_is_valid_swap_route(&payment.token_identifier, &jwlxmex_token_id) {
+            if self.jsr_is_valid_swap_route(&payment.token_identifier, &wegld_token_id) {
+                let payment_out = self.jsr_swap(
+                    &payment.token_identifier,
+                    &wegld_token_id,
+                    &payment.amount
+                );
+                wegld_amount += &payment_out.amount;
+            } else if self.jsr_is_valid_swap_route(&payment.token_identifier, &mex_token_id) {
+                let payment_out = self.jsr_swap(
+                    &payment.token_identifier,
+                    &mex_token_id,
+                    &payment.amount
+                );
+                mex_amount += &payment_out.amount;
+            } else if self.jsr_is_valid_swap_route(&payment.token_identifier, &jwlxmex_token_id) {
                 let payment_out = self.jsr_swap(
                     &payment.token_identifier,
                     &jwlxmex_token_id,
@@ -50,6 +68,22 @@ pub trait LockedTokenLogicModule:
             } else {
                 remain_payments.push(payment);
             }
+        }
+        if wegld_amount > 0 {
+            let payment_out = self.jsr_swap(
+                &wegld_token_id,
+                &mex_token_id,
+                &wegld_amount
+            );
+            mex_amount += &payment_out.amount;
+        }
+        if mex_amount > 0 {
+            let payment_out = self.jsr_swap(
+                &mex_token_id,
+                &jwlxmex_token_id,
+                &mex_amount
+            );
+            jwlxmex_amount += &payment_out.amount;
         }
 
         // if there is JWLXMEX rewards

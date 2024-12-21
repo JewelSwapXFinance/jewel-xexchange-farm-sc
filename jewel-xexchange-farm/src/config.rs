@@ -250,4 +250,16 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
 
         self.jewel_swap_router_address().set(&jewel_swap_router_address);
     }
+
+    #[endpoint(setConfigV2)]
+    fn set_config_v2(
+        &self,
+        mex_token_id: TokenIdentifier,
+        wegld_token_id: TokenIdentifier,
+    ) {
+        self.require_caller_has_owner_or_admin_permissions();
+
+        self.mex_token_id().set(&mex_token_id);
+        self.wegld_token_id().set(&wegld_token_id);
+    }
 }

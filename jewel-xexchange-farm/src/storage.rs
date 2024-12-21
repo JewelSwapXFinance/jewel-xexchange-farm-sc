@@ -82,4 +82,11 @@ pub trait StorageModule
     //
     #[storage_mapper("jewel_swap_router_address")]
     fn jewel_swap_router_address(&self) -> SingleValueMapper<ManagedAddress>;
+
+    //
+    #[storage_mapper("mex_token_id")]
+    fn mex_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
+    
+    #[storage_mapper("wegld_token_id")]
+    fn wegld_token_id(&self) -> SingleValueMapper<TokenIdentifier>;
 }
