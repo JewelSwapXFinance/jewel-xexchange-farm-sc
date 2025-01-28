@@ -16,3 +16,6 @@ pub static SJWLXMEX_TOKEN_TICKER: &[u8] = b"SJWLXMEX";
 pub const FEE_COLLECTOR_COUNT: usize = 2;
 pub const FEE_TREASURY_ID: usize = 0;
 pub const FEE_SJWLXMEX_ID: usize = 1;
+
+pub const JWLXMEX_DEFAULT_AMOUNT: u64 = 1_000_000_000_000_000_000;
+pub const JWLXMEX_MIN_PRICE: u64 = 200_000_000_000_000_000; // 1 jwlxmex : 0.2 mex

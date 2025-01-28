@@ -268,19 +268,20 @@ pub trait FarmLogicModule:
         farm_address: &ManagedAddress,
         payment: &EsdtTokenPayment<Self::Api>,
     ) -> EsdtTokenPayment {
-        let farm_token_payment = self.farm_token_payment(farm_address).get();
-        if farm_token_payment.amount > 0 {
-            let claim_rewards_result = self.call_farm_claim(farm_address.clone(), farm_token_payment);
-            let (new_farm_token_payment, farm_rewards) = claim_rewards_result.into_tuple();
+        // let farm_token_payment = self.farm_token_payment(farm_address).get();
+        // if farm_token_payment.amount > 0 {
+        //     let claim_rewards_result = self.call_farm_claim(farm_address.clone(), farm_token_payment);
+        //     let (new_farm_token_payment, farm_rewards) = claim_rewards_result.into_tuple();
 
-            let minted_payment = self.apply_fee(farm_rewards);
-            // update farm_rps
-            self.update_farm_after_claim(
-                farm_address,
-                new_farm_token_payment,
-                minted_payment.amount,
-            );
-        }
+        //     let minted_payment = self.apply_fee(farm_rewards);
+        //     // update farm_rps
+        //     self.update_farm_after_claim(
+        //         farm_address,
+        //         new_farm_token_payment,
+        //         minted_payment.amount,
+        //     );
+        // }
+        self.claim_and_update_farm_state(&farm_address);
 
         // The contract uses MetaESDTs for user positions, and only these need to be burned
         // Empty simulated payments are used to claim rewards and have an up-to-date farm state, for proper user position computations
@@ -345,6 +346,20 @@ pub trait FarmLogicModule:
 
         let treasury_fee_percent = self.fee_percent(FEE_TREASURY_ID).get();
         let xmex_staker_fee_percent = self.fee_percent(FEE_SJWLXMEX_ID).get();
+
+        // check jwlxmex price, jwlxmex < 0.2 mex
+        let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
+        let mex_token_id = self.mex_token_id().get();
+        let jwlxmex_price = self.jsr_get_amount_out(&jwlxmex_token_id, &mex_token_id, &BigUint::from(JWLXMEX_DEFAULT_AMOUNT));
+        if jwlxmex_price < BigUint::from(JWLXMEX_MIN_PRICE) {
+            // unlockEarly from xexchange
+
+            return EsdtTokenPayment::new(
+                self.jwlxmex_token().get_token_id(),
+                0,
+                BigUint::zero(),
+            );
+        }
 
         let minted_payment = self.do_mint_jwlxmex(payment_in);
 
