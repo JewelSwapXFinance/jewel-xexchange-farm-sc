@@ -50,6 +50,10 @@ mod energy_factory_proxy {
             &self,
             opt_original_caller: OptionalValue<ManagedAddress>,
         ) -> EsdtTokenPayment;
+
+        #[payable("*")]
+        #[endpoint(unlockEarly)]
+        fn unlock_early(&self) {}
     }
 }
 

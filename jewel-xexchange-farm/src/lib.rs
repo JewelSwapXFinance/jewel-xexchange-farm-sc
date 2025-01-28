@@ -31,6 +31,7 @@ pub trait JewelXexchangeFarmContract:
     + crate::interactors::farm_interactor::FarmInteractorModule
     + crate::interactors::pair_interactor::PairInteractorModule
     + crate::interactors::jewel_swap_router_interactor::JewelSwapRouterInteractorModule
+    + crate::interactors::token_unstake_interactor::TokenUnstakeInteractorModule
     + crate::logic::locked_token_logic::LockedTokenLogicModule
     + crate::logic::farm_logic::FarmLogicModule
     + crate::logic::stake_logic::StakeLogicModule
