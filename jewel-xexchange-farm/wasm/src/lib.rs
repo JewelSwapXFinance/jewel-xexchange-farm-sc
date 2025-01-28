@@ -6,9 +6,9 @@
 
 // Init:                                 1
 // Upgrade:                              1
-// Endpoints:                           49
+// Endpoints:                           51
 // Async Callback:                       1
-// Total number of exported functions:  52
+// Total number of exported functions:  54
 
 #![no_std]
 
@@ -49,12 +49,14 @@ multiversx_sc_wasm_adapter::endpoints! {
         setFarmNonce => set_farm_nonce
         setJewelSwapRouterAddress => set_jewel_swap_router_address
         setConfigV2 => set_config_v2
+        setConfigV3 => set_config_v3
         getLockOptions => get_lock_options
         updateFarmsEnergy => update_farms_energy
         getFarmTokenId => get_farm_token
         getFarmingTokenId => get_farming_token
         getDivisionSafetyConstant => get_division_safety_constant
         getMinimumFarmingEpoch => get_minimum_farming_epochs
+        getUnlockedTokens => get_unlocked_tokens_for_user
         claimFeesCollectorRewards => claim_fees_collector_rewards
         distributeRewards => distribute_rewards
         extendLockPeriod => extend_lock_period

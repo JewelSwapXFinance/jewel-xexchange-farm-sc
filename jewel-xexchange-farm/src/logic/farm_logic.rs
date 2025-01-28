@@ -351,8 +351,9 @@ pub trait FarmLogicModule:
         let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
         let mex_token_id = self.mex_token_id().get();
         let jwlxmex_price = self.jsr_get_amount_out(&jwlxmex_token_id, &mex_token_id, &BigUint::from(JWLXMEX_DEFAULT_AMOUNT));
-        if jwlxmex_price < BigUint::from(JWLXMEX_MIN_PRICE) {
+        if jwlxmex_price < self.jwlxmex_min_price().get() {
             // unlockEarly from xexchange
+            self.unlock_xmex_early(payment_in);
 
             return EsdtTokenPayment::new(
                 self.jwlxmex_token().get_token_id(),

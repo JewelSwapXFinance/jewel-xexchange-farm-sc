@@ -262,4 +262,16 @@ pub trait ConfigModule: // Jewel xExchange Farm Config
         self.mex_token_id().set(&mex_token_id);
         self.wegld_token_id().set(&wegld_token_id);
     }
+
+    #[endpoint(setConfigV3)]
+    fn set_config_v3(
+        &self,
+        token_unstake_sc_address: ManagedAddress,
+        jwlxmex_min_price: BigUint,
+    ) {
+        self.require_caller_has_owner_or_admin_permissions();
+
+        self.token_unstake_sc_address().set(&token_unstake_sc_address);
+        self.jwlxmex_min_price().set(&jwlxmex_min_price);
+    }
 }

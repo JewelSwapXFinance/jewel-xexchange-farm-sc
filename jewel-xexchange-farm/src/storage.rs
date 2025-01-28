@@ -93,4 +93,11 @@ pub trait StorageModule
     #[view(getRewards)]
     #[storage_mapper("rewards")]
     fn rewards(&self) -> VecMapper<EsdtTokenPayment>;
+
+    //
+    #[storage_mapper("token_unstake_sc_address")]
+    fn token_unstake_sc_address(&self) -> SingleValueMapper<ManagedAddress>;
+
+    #[storage_mapper("jwlxmex_min_price")]
+    fn jwlxmex_min_price(&self) -> SingleValueMapper<BigUint>; // 1 jwlxmex : 0.2 mex
 }
