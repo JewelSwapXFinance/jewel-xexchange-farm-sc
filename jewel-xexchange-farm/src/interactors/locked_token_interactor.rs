@@ -82,6 +82,14 @@ pub trait LockedTokenInteractorModule:
             .execute_on_dest_context()
     }
 
+    fn unlock_xmex_early(&self, payment: EsdtTokenPayment) {
+        let energy_factory_address = self.energy_factory_address().get();
+        self.energy_factory_proxy(energy_factory_address)
+            .unlock_early()
+            .with_esdt_transfer(payment)
+            .execute_on_dest_context()
+    }
+
     fn wrap_locked_token(&self, payment: EsdtTokenPayment<Self::Api>) -> EsdtTokenPayment {
         let sc_address = self.locked_token_wrapper_sc_address().get();
         self.locked_token_wrapper_proxy(sc_address)

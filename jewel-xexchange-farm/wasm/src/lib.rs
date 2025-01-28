@@ -56,7 +56,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         getFarmingTokenId => get_farming_token
         getDivisionSafetyConstant => get_division_safety_constant
         getMinimumFarmingEpoch => get_minimum_farming_epochs
-        getUnlockedTokens => get_unlocked_tokens_for_user
+        getUnlockedTokens => get_unlocked_tokens
         claimFeesCollectorRewards => claim_fees_collector_rewards
         distributeRewards => distribute_rewards
         extendLockPeriod => extend_lock_period
