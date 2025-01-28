@@ -344,9 +344,6 @@ pub trait FarmLogicModule:
             );
         }
 
-        let treasury_fee_percent = self.fee_percent(FEE_TREASURY_ID).get();
-        let xmex_staker_fee_percent = self.fee_percent(FEE_SJWLXMEX_ID).get();
-
         // check jwlxmex price, jwlxmex < 0.2 mex
         let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
         let mex_token_id = self.mex_token_id().get();
@@ -371,6 +368,13 @@ pub trait FarmLogicModule:
 
         let minted_payment = self.do_mint_jwlxmex(payment_in);
 
+        self.distribute_fee(minted_payment)
+    }
+
+    fn distribute_fee(&self, minted_payment: EsdtTokenPayment) -> EsdtTokenPayment {
+        let treasury_fee_percent = self.fee_percent(FEE_TREASURY_ID).get();
+        let xmex_staker_fee_percent = self.fee_percent(FEE_SJWLXMEX_ID).get();
+        
         let treasury_fee = &minted_payment.amount * treasury_fee_percent / MAX_PERCENTAGE;
         let xmex_staker_fee = &minted_payment.amount * xmex_staker_fee_percent / MAX_PERCENTAGE;
         let mut user_reward_amount = &minted_payment.amount - &treasury_fee - &xmex_staker_fee;
