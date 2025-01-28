@@ -1,7 +1,7 @@
 [package]
 name = "jewel-xexchange-farm"
 version = "0.2.0"
-authors = [ "Ice <icegriffin1122@gmail.com>",]
+authors = [ "Ice <icegriffin1122@gmail.com>", "Rango <topprogrammer22@gmail.com>",]
 edition = "2018"
 publish = false
 
@@ -24,10 +24,10 @@ path = "../common/modules/state-module"
 path = "../common/modules/send-tokens-module"
 
 [dependencies.multiversx-sc]
-version = "0.47.4"
+version = "0.53.2"
 
 [dependencies.multiversx-sc-modules]
-version = "0.47.4"
+version = "0.53.2"
 
 [dev-dependencies.multiversx-sc-scenario]
-version = "0.47.4"
+version = "0.53.2"
