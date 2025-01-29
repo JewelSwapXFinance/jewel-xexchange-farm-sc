@@ -95,7 +95,7 @@ pub trait FarmLogicModule:
 
         let user_farm_amount = &new_farm_token_payment.amount - &initial_total_farm_amount;
         // charge fee for protocol and XMEX stakers
-        let minted_payment = self.apply_fee(farm_rewards);
+        let minted_payment = self.apply_fee(farm_rewards, &farm_address);
         
         // update farm_rps
         self.update_farm_after_claim(
@@ -239,7 +239,7 @@ pub trait FarmLogicModule:
         );
 
         // take fee
-        let user_rewards = self.apply_fee(locked_rewards_payment);
+        let user_rewards = self.apply_fee(locked_rewards_payment, &farm_address);
         
         let mut user_payments = ManagedVec::from_single_item(farming_tokens);
         if user_rewards.amount > 0 {
@@ -325,7 +325,7 @@ pub trait FarmLogicModule:
         let (new_farm_token_payment, farm_rewards) = self.call_farm_claim(farm_address.clone(), farm_token_payment).into_tuple();
 
         // charge fee for protocol and XMEX stakers
-        let minted_payment = self.apply_fee(farm_rewards);
+        let minted_payment = self.apply_fee(farm_rewards, &farm_address);
         
         // update farm_rps
         self.update_farm_after_claim(
@@ -335,7 +335,7 @@ pub trait FarmLogicModule:
         );
     }
 
-    fn apply_fee(&self, payment_in: EsdtTokenPayment) -> EsdtTokenPayment {
+    fn apply_fee(&self, payment_in: EsdtTokenPayment, farm_address: &ManagedAddress) -> EsdtTokenPayment {
         if payment_in.amount == 0 {
             return EsdtTokenPayment::new(
                 self.jwlxmex_token().get_token_id(),
@@ -355,6 +355,9 @@ pub trait FarmLogicModule:
             );
 
             if payment_in.amount > 0 {
+                self.farm_unlock_xmex_amount(&farm_address).update(|v| *v += &payment_in.amount);
+                self.total_unlock_xmex_amount().update(|v| *v += &payment_in.amount);
+                
                 // unlockEarly from xexchange
                 self.unlock_xmex_early(payment_in);
             }

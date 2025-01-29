@@ -62,6 +62,10 @@ pub trait StorageModule
     fn pair_address(&self, farm_address: &ManagedAddress) -> SingleValueMapper<ManagedAddress>;
 
     //
+    #[storage_mapper("farm_unlock_xmex_amount")]
+    fn farm_unlock_xmex_amount(&self, farm_address: &ManagedAddress) -> SingleValueMapper<BigUint>;
+
+    //
     #[storage_mapper("locked_xmex_reserve")]
     fn locked_xmex_reserve(&self) -> SingleValueMapper<BigUint>;
 
@@ -100,4 +104,7 @@ pub trait StorageModule
 
     #[storage_mapper("jwlxmex_min_price")]
     fn jwlxmex_min_price(&self) -> SingleValueMapper<BigUint>; // 1 jwlxmex : 0.2 mex
+
+    #[storage_mapper("total_unlock_xmex_amount")]
+    fn total_unlock_xmex_amount(&self) -> SingleValueMapper<BigUint>;
 }
