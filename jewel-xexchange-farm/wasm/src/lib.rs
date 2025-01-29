@@ -6,9 +6,9 @@
 
 // Init:                                 1
 // Upgrade:                              1
-// Endpoints:                           51
+// Endpoints:                           52
 // Async Callback:                       1
-// Total number of exported functions:  54
+// Total number of exported functions:  55
 
 #![no_std]
 
@@ -67,6 +67,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         claimUserRewards => claim_user_rewards
         unstakeFarm => unstake_farm
         unbondFarm => unbond_farm
+        unlock => unlock
         compound => compound
         stake => stake
         unstake => unstake

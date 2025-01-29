@@ -25,6 +25,7 @@ pub trait FarmLogicModule:
     + crate::interactors::energy_update_interactor::EnergyUpdateInteractorModule
     + crate::interactors::jewel_swap_router_interactor::JewelSwapRouterInteractorModule
     + crate::interactors::pair_interactor::PairInteractorModule
+    + crate::interactors::token_unstake_interactor::TokenUnstakeInteractorModule
     + crate::logic::locked_token_logic::LockedTokenLogicModule
     + crate::logic::zap::ZapLogicModule
 {
@@ -249,6 +250,43 @@ pub trait FarmLogicModule:
         self.send_multiple_tokens_if_not_zero(&caller, &user_payments);
 
         user_payments
+    }
+
+    #[endpoint]
+    fn unlock(&self) {
+        // unlock
+        let unlock_payments = self.claim_unlocked_tokens_endpoint();
+
+        // swap to jwlxmex
+        let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
+        let mut jwlxmex_amount = BigUint::zero();
+        for unlock_payment in unlock_payments {
+            let jwlxmex_payment = self.jsr_swap(&unlock_payment.token_identifier, &jwlxmex_token_id, &unlock_payment.amount);
+            jwlxmex_amount = jwlxmex_amount + jwlxmex_payment.amount;
+        }
+
+        // distribute rewards
+        let total_unlock_xmex_amount = self.total_unlock_xmex_amount().get();
+        if jwlxmex_amount > 0 {
+            for farm_address in self.farm_addresses().iter() {
+                let farm_unlock_xmex_amount = self.farm_unlock_xmex_amount(&farm_address).get();
+                let jwlxmex_reward_amount = &jwlxmex_amount * &farm_unlock_xmex_amount / &total_unlock_xmex_amount;
+
+                let minted_payment = self.distribute_fee(
+                    EsdtTokenPayment::new(
+                        jwlxmex_token_id.clone(),
+                        0,
+                        jwlxmex_reward_amount
+                    )
+                );
+
+                self.update_farm_after_claim(
+                    &farm_address,
+                    self.farm_token_payment(&farm_address).get(),
+                    minted_payment.amount,
+                );
+            }
+        }
     }
 
     #[endpoint]
