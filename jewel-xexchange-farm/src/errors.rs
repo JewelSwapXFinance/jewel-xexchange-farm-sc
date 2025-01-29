@@ -12,3 +12,4 @@ pub static ERROR_DIVISION_CONSTANT_VALUE: &[u8] =
 pub static ERROR_PERCENTAGE_VALUE: &[u8] = b"Incorrect percentage";
 pub static ERROR_EXTERNAL_CONTRACT_OUTPUT: &[u8] = b"Invalid external contract output";
 pub static ERROR_LOCKED_TOKENS_NOT_FOUND: &[u8] = b"Locked tokens not found";
+pub static ERROR_DISTRIBUTE_REWARD_AMOUNT: &[u8] = b"Invalid distribute reward amount";

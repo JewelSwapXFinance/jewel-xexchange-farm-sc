@@ -5,6 +5,7 @@ use crate::errors::{
     ERROR_BAD_PAYMENT_TOKENS,
     ERROR_EXTERNAL_CONTRACT_OUTPUT,
     ERROR_UNBOND_TOO_SOON,
+    ERROR_DISTRIBUTE_REWARD_AMOUNT,
 };
 use crate::common::{UnstakeFarmAttributes, WrappedFarmTokenAttributes};
 use crate::constants::*;
@@ -258,34 +259,45 @@ pub trait FarmLogicModule:
         let unlock_payments = self.claim_unlocked_tokens_endpoint();
 
         // swap to jwlxmex
+        let mex_token_id = self.mex_token_id().get();
         let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
-        let mut jwlxmex_amount = BigUint::zero();
+
+        let mut mex_amount = BigUint::zero();
         for unlock_payment in unlock_payments {
-            let jwlxmex_payment = self.jsr_swap(&unlock_payment.token_identifier, &jwlxmex_token_id, &unlock_payment.amount);
-            jwlxmex_amount = jwlxmex_amount + jwlxmex_payment.amount;
+            mex_amount = mex_amount + unlock_payment.amount;
         }
+        let jwlxmex_payment = self.jsr_swap(&mex_token_id, &jwlxmex_token_id, &mex_amount);
 
         // distribute rewards
         let total_unlock_xmex_amount = self.total_unlock_xmex_amount().get();
-        if jwlxmex_amount > 0 {
+        let mut total_distributed_reward_amount = BigUint::zero();
+        if jwlxmex_payment.amount > 0 {
             for farm_address in self.farm_addresses().iter() {
                 let farm_unlock_xmex_amount = self.farm_unlock_xmex_amount(&farm_address).get();
-                let jwlxmex_reward_amount = &jwlxmex_amount * &farm_unlock_xmex_amount / &total_unlock_xmex_amount;
+                if farm_unlock_xmex_amount > 0 {
+                    let jwlxmex_reward_amount = &jwlxmex_payment.amount * &farm_unlock_xmex_amount / &total_unlock_xmex_amount;
+                    total_distributed_reward_amount = &total_distributed_reward_amount + &jwlxmex_reward_amount;
 
-                let minted_payment = self.distribute_fee(
-                    EsdtTokenPayment::new(
-                        jwlxmex_token_id.clone(),
-                        0,
-                        jwlxmex_reward_amount
-                    )
-                );
+                    let minted_payment = self.distribute_fee(
+                        EsdtTokenPayment::new(
+                            jwlxmex_token_id.clone(),
+                            0,
+                            jwlxmex_reward_amount
+                        )
+                    );
 
-                self.update_farm_after_claim(
-                    &farm_address,
-                    self.farm_token_payment(&farm_address).get(),
-                    minted_payment.amount,
-                );
+                    self.update_farm_after_claim(
+                        &farm_address,
+                        self.farm_token_payment(&farm_address).get(),
+                        minted_payment.amount,
+                    );
+                }
             }
+
+            require!(
+                jwlxmex_payment.amount >= total_distributed_reward_amount,
+                ERROR_DISTRIBUTE_REWARD_AMOUNT
+            );
         }
     }
 
@@ -306,19 +318,6 @@ pub trait FarmLogicModule:
         farm_address: &ManagedAddress,
         payment: &EsdtTokenPayment<Self::Api>,
     ) -> EsdtTokenPayment {
-        // let farm_token_payment = self.farm_token_payment(farm_address).get();
-        // if farm_token_payment.amount > 0 {
-        //     let claim_rewards_result = self.call_farm_claim(farm_address.clone(), farm_token_payment);
-        //     let (new_farm_token_payment, farm_rewards) = claim_rewards_result.into_tuple();
-
-        //     let minted_payment = self.apply_fee(farm_rewards);
-        //     // update farm_rps
-        //     self.update_farm_after_claim(
-        //         farm_address,
-        //         new_farm_token_payment,
-        //         minted_payment.amount,
-        //     );
-        // }
         self.claim_and_update_farm_state(&farm_address);
 
         // The contract uses MetaESDTs for user positions, and only these need to be burned
@@ -392,13 +391,11 @@ pub trait FarmLogicModule:
                 "Payment must be XMEX"
             );
 
-            if payment_in.amount > 0 {
-                self.farm_unlock_xmex_amount(&farm_address).update(|v| *v += &payment_in.amount);
-                self.total_unlock_xmex_amount().update(|v| *v += &payment_in.amount);
-                
-                // unlockEarly from xexchange
-                self.unlock_xmex_early(payment_in);
-            }
+            self.farm_unlock_xmex_amount(&farm_address).update(|v| *v += &payment_in.amount);
+            self.total_unlock_xmex_amount().update(|v| *v += &payment_in.amount);
+            
+            // unlockEarly from xexchange
+            self.unlock_xmex_early(payment_in);
 
             return EsdtTokenPayment::new(
                 self.jwlxmex_token().get_token_id(),
