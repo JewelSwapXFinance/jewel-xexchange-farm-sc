@@ -33,6 +33,9 @@ NEW_ADDRESS_ONLY_HEX="$(mxpy wallet bech32 --decode ${NEW_ADDRESS})"
 transferOwnerShipBackToWorking() {
     mxpy --verbose tx new --receiver "erd1qqqqqqqqqqqqqpgq9slqavjm7pglxgzuskwlvnq53gnk02vndfysq95mpq" \
     --recall-nonce --ledger --ledger-account-index 0 \
+    --guardian erd1h4lz5wqr2hmh87502fqtjg5af7yh97wusk5fa3a2ktgkx9a0t84qj5v9dv \
+    --guardian-service-url https://tools.multiversx.com/guardian \
+    --guardian-2fa-code 927250 --version 2 --options 3 \
     --gas-limit=6000000 \
     --data="ChangeOwnerAddress@${NEW_ADDRESS_ONLY_HEX}" \
     --send --proxy=${PROXY} --chain=${CHAIN_ID}
@@ -65,6 +68,6 @@ upgradeLedger() {
     --metadata-payable-by-sc  \
     --guardian erd1h4lz5wqr2hmh87502fqtjg5af7yh97wusk5fa3a2ktgkx9a0t84qj5v9dv \
     --guardian-service-url https://tools.multiversx.com/guardian \
-    --guardian-2fa-code 601913 --version 2 --options 3 \
+    --guardian-2fa-code 137025 --version 2 --options 3 \
     --gas-limit=${DEPLOY_GAS_LIMIT}
 }
