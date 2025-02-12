@@ -264,7 +264,7 @@ pub trait FarmLogicModule:
 
         let mut mex_amount = BigUint::zero();
         for unlock_payment in unlock_payments {
-            mex_amount = mex_amount + unlock_payment.amount;
+            mex_amount += &unlock_payment.amount;
         }
         let jwlxmex_payment = self.jsr_swap(&mex_token_id, &jwlxmex_token_id, &mex_amount);
 
@@ -276,7 +276,7 @@ pub trait FarmLogicModule:
                 let farm_unlock_xmex_amount = self.farm_unlock_xmex_amount(&farm_address).get();
                 if farm_unlock_xmex_amount > 0 {
                     let jwlxmex_reward_amount = &jwlxmex_payment.amount * &farm_unlock_xmex_amount / &total_unlock_xmex_amount;
-                    total_distributed_reward_amount = &total_distributed_reward_amount + &jwlxmex_reward_amount;
+                    total_distributed_reward_amount += &jwlxmex_reward_amount;
 
                     let minted_payment = self.distribute_fee(
                         EsdtTokenPayment::new(
@@ -293,6 +293,11 @@ pub trait FarmLogicModule:
                     );
                 }
             }
+
+            let claim_fees_collector_unlock_xmex_amount = self.claim_fees_collector_unlock_xmex_amount().get();
+            let claim_fees_collector_jwlxmex_reward_amount = &jwlxmex_payment.amount * &claim_fees_collector_unlock_xmex_amount / &total_unlock_xmex_amount;
+            total_distributed_reward_amount += &claim_fees_collector_jwlxmex_reward_amount;
+            self.claim_fees_collector_jwlxmex_amount().update(|v| *v += &claim_fees_collector_jwlxmex_reward_amount);
 
             require!(
                 jwlxmex_payment.amount >= total_distributed_reward_amount,

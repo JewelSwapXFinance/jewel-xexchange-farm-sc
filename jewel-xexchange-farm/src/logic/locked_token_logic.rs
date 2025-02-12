@@ -114,11 +114,6 @@ pub trait LockedTokenLogicModule:
             );
             mex_amount += &payment_out.amount;
         }
-        let claim_fees_collector_unlocked_mex_amount = self.claim_fees_collector_unlocked_mex_amount().get();
-        if claim_fees_collector_unlocked_mex_amount > 0 {
-            mex_amount += &claim_fees_collector_unlocked_mex_amount;
-            self.claim_fees_collector_unlocked_mex_amount().set(BigUint::zero());
-        }
         if mex_amount > 0 {
             let payment_out = self.jsr_swap(
                 &mex_token_id,
@@ -126,6 +121,13 @@ pub trait LockedTokenLogicModule:
                 &mex_amount
             );
             jwlxmex_amount += &payment_out.amount;
+        }
+
+
+        let claim_fees_collector_jwlxmex_amount = self.claim_fees_collector_jwlxmex_amount().get();
+        if claim_fees_collector_jwlxmex_amount > 0 {
+            jwlxmex_amount += &claim_fees_collector_jwlxmex_amount;
+            self.claim_fees_collector_jwlxmex_amount().set(BigUint::zero());
         }
 
         // if there is JWLXMEX rewards
