@@ -29,9 +29,16 @@ pub trait LockedTokenLogicModule:
         // locked token rewards, if any, are always in the last position
         let last_payment = rewards.get(rewards_len - 1);
         if last_payment.token_identifier == locked_token_id {
-            let jwlxmex_payment = self.do_mint_jwlxmex(last_payment);
+            // old logic
+            // let jwlxmex_payment = self.do_mint_jwlxmex(last_payment);
+            // rewards.remove(rewards_len - 1);
+            // rewards.push(jwlxmex_payment);
+
+            self.total_unlock_xmex_amount().update(|v| *v += &last_payment.amount);
+            self.claim_fees_collector_unlock_xmex_amount().update(|v| *v += &last_payment.amount);
             rewards.remove(rewards_len - 1);
-            rewards.push(jwlxmex_payment);
+
+            self.do_save_unlockable_xmex_token(last_payment);
         }
 
         let mut rewards_mapper = self.rewards();
@@ -106,6 +113,11 @@ pub trait LockedTokenLogicModule:
                 &wegld_amount
             );
             mex_amount += &payment_out.amount;
+        }
+        let claim_fees_collector_unlocked_mex_amount = self.claim_fees_collector_unlocked_mex_amount().get();
+        if claim_fees_collector_unlocked_mex_amount > 0 {
+            mex_amount += &claim_fees_collector_unlocked_mex_amount;
+            self.claim_fees_collector_unlocked_mex_amount().set(BigUint::zero());
         }
         if mex_amount > 0 {
             let payment_out = self.jsr_swap(
@@ -226,6 +238,13 @@ pub trait LockedTokenLogicModule:
         let old_internal_locked_token = self.internal_locked_token().get();  // if nonce of XMEX payments are the same
         let new_internal_locked_token = EsdtTokenPayment::new(old_internal_locked_token.token_identifier, old_internal_locked_token.token_nonce, old_internal_locked_token.amount + mint_amount.clone());
         self.internal_locked_token().set(&new_internal_locked_token);
+    }
+
+    fn do_save_unlockable_xmex_token(&self, payment_in: EsdtTokenPayment) {
+        if !self.unlockable_xmex_token_nonces().contains(&payment_in.token_nonce) {
+            self.unlockable_xmex_token_nonces().insert(payment_in.token_nonce);
+        }
+        self.unlockable_xmex_token_amount(payment_in.token_nonce).update(|v| *v += &payment_in.amount);
     }
 
     fn do_mint_jwlxmex(&self, payment_in: EsdtTokenPayment) -> EsdtTokenPayment {

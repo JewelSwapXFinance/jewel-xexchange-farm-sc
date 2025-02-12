@@ -113,4 +113,10 @@ pub trait StorageModule
 
     #[storage_mapper("unlockable_xmex_token_amount")]
     fn unlockable_xmex_token_amount(&self, token_nonce: u64) -> SingleValueMapper<BigUint>;
+
+    #[storage_mapper("claim_fees_collector_unlock_xmex_amount")]
+    fn claim_fees_collector_unlock_xmex_amount(&self) -> SingleValueMapper<BigUint>;
+
+    #[storage_mapper("claim_fees_collector_unlocked_mex_amount")]
+    fn claim_fees_collector_unlocked_mex_amount(&self) -> SingleValueMapper<BigUint>;
 }
