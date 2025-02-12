@@ -395,7 +395,13 @@ pub trait FarmLogicModule:
             self.total_unlock_xmex_amount().update(|v| *v += &payment_in.amount);
             
             // unlockEarly from xexchange
-            self.unlock_xmex_early(payment_in);
+            // self.unlock_xmex_early(payment_in);
+
+            // save xmex for unlock instead of call of xexchange function
+            if !self.unlockable_xmex_token_nonces().contains(&payment_in.token_nonce) {
+                self.unlockable_xmex_token_nonces().insert(payment_in.token_nonce);
+            }
+            self.unlockable_xmex_token_amount(payment_in.token_nonce).update(|v| *v += &payment_in.amount);
 
             return EsdtTokenPayment::new(
                 self.jwlxmex_token().get_token_id(),
