@@ -296,8 +296,8 @@ pub trait FarmLogicModule:
 
             let claim_fees_collector_unlock_xmex_amount = self.claim_fees_collector_unlock_xmex_amount().get();
             let claim_fees_collector_jwlxmex_reward_amount = &jwlxmex_payment.amount * &claim_fees_collector_unlock_xmex_amount / &total_unlock_xmex_amount;
-            total_distributed_reward_amount += &claim_fees_collector_jwlxmex_reward_amount;
             self.claim_fees_collector_jwlxmex_amount().update(|v| *v += &claim_fees_collector_jwlxmex_reward_amount);
+            total_distributed_reward_amount += &claim_fees_collector_jwlxmex_reward_amount;
 
             require!(
                 jwlxmex_payment.amount >= total_distributed_reward_amount,
