@@ -69,7 +69,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         unstakeFarm => unstake_farm
         unbondFarm => unbond_farm
         unlock => unlock
-        unlock_early => unlock_early
+        enterEarly => unlock_early
         compound => compound
         stake => stake
         unstake => unstake
