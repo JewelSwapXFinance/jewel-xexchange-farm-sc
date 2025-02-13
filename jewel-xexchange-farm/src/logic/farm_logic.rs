@@ -309,21 +309,20 @@ pub trait FarmLogicModule:
     #[endpoint(unlockEarly)]
     fn unlock_early(&self, token_nonces: MultiValueEncoded<u64>) {
         let xmex_token_id = self.mex_token_id().get();
-        let _ = token_nonces
-            .into_iter()
-            .map(|token_nonce| {
-                if self.unlockable_xmex_token_nonces().contains(&token_nonce) {
-                    let token_amount = self.unlockable_xmex_token_amount(token_nonce).get();
-                    if token_amount > 0 {
-                        let payment_in = EsdtTokenPayment::new(xmex_token_id.clone(), token_nonce, token_amount);
-                        self.unlock_xmex_early(payment_in);
+        
+        for token_nonce in token_nonces {
+            if self.unlockable_xmex_token_nonces().contains(&token_nonce) {
+                let token_amount = self.unlockable_xmex_token_amount(token_nonce).get();
+                if token_amount > 0 {
+                    let payment_in = EsdtTokenPayment::new(xmex_token_id.clone(), token_nonce, token_amount);
+                    self.unlock_xmex_early(payment_in);
 
-                        self.unlockable_xmex_token_amount(token_nonce).set(BigUint::zero());
-                    }
-                    
-                    self.unlockable_xmex_token_nonces().swap_remove(&token_nonce);
+                    self.unlockable_xmex_token_amount(token_nonce).set(BigUint::zero());
                 }
-            });
+                
+                self.unlockable_xmex_token_nonces().swap_remove(&token_nonce);
+            }
+        }
     }
 
     #[endpoint]

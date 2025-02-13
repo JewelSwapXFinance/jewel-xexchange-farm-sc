@@ -3,6 +3,8 @@ use crate::errors::{ERROR_BAD_PAYMENT_TOKENS, ERROR_LOCKED_TOKENS_NOT_FOUND};
 
 multiversx_sc::imports!();
 
+use crate::constants::*;
+
 #[multiversx_sc::module]
 pub trait LockedTokenLogicModule:
     permissions_module::PermissionsModule
@@ -29,16 +31,22 @@ pub trait LockedTokenLogicModule:
         // locked token rewards, if any, are always in the last position
         let last_payment = rewards.get(rewards_len - 1);
         if last_payment.token_identifier == locked_token_id {
-            // old logic
-            // let jwlxmex_payment = self.do_mint_jwlxmex(last_payment);
-            // rewards.remove(rewards_len - 1);
-            // rewards.push(jwlxmex_payment);
+            // check jwlxmex price, jwlxmex < 0.2 mex
+            let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
+            let mex_token_id = self.mex_token_id().get();
+            let jwlxmex_price = self.jsr_get_amount_out(&jwlxmex_token_id, &mex_token_id, &BigUint::from(JWLXMEX_DEFAULT_AMOUNT));
+            if jwlxmex_price < self.jwlxmex_min_price().get() {
+                self.total_unlock_xmex_amount().update(|v| *v += &last_payment.amount);
+                self.claim_fees_collector_unlock_xmex_amount().update(|v| *v += &last_payment.amount);
+                rewards.remove(rewards_len - 1);
 
-            self.total_unlock_xmex_amount().update(|v| *v += &last_payment.amount);
-            self.claim_fees_collector_unlock_xmex_amount().update(|v| *v += &last_payment.amount);
-            rewards.remove(rewards_len - 1);
-
-            self.do_save_unlockable_xmex_token(last_payment);
+                self.do_save_unlockable_xmex_token(last_payment);
+            } else {
+                // old logic
+                let jwlxmex_payment = self.do_mint_jwlxmex(last_payment);
+                rewards.remove(rewards_len - 1);
+                rewards.push(jwlxmex_payment);
+            }
         }
 
         let mut rewards_mapper = self.rewards();
