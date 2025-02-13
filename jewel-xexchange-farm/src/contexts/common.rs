@@ -95,3 +95,9 @@ pub struct FarmTokenAttributes<M: ManagedTypeApi> {
     pub current_farm_amount: BigUint<M>,
     pub original_owner: ManagedAddress<M>,
 }
+
+#[derive(TopEncode, TopDecode, NestedEncode, NestedDecode, TypeAbi, Clone, ManagedVecItem)]
+pub struct UnlockableXmexContext<M: ManagedTypeApi> {
+    pub token_nonce: u64,
+    pub token_amount: BigUint<M>,
+}

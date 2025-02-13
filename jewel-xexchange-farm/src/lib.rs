@@ -12,7 +12,7 @@ pub mod storage;
 pub mod utils;
 
 use constants::FEE_COLLECTOR_COUNT;
-use contexts::{*, common::{BaseContext, StatsContext, FarmContext, FarmTokenContext}};
+use contexts::{*, common::{BaseContext, StatsContext, FarmContext, FarmTokenContext, UnlockableXmexContext}};
 
 use crate::{contexts::common::WrappedFarmTokenAttributes};
 
@@ -175,5 +175,20 @@ pub trait JewelXexchangeFarmContract:
             user_reward_amounts_vec,
             pair_token_payments_vec,
         }
+    }
+
+    #[view(viewUnlockableXmex)]
+    fn view_unlockable_xmex(&self) -> ManagedVec<Self::Api, UnlockableXmexContext<Self::Api>> {
+        let mut unlockable_tokens = ManagedVec::new();
+        for unlockable_xmex_token_nonce in self.unlockable_xmex_token_nonces().iter() {
+            let context = UnlockableXmexContext {
+                token_nonce: unlockable_xmex_token_nonce,
+                token_amount: self.unlockable_xmex_token_amount(unlockable_xmex_token_nonce).get(),
+            };
+
+            unlockable_tokens.push(context);
+        }
+
+        unlockable_tokens
     }
 }

@@ -6,9 +6,9 @@
 
 // Init:                                 1
 // Upgrade:                              1
-// Endpoints:                           52
+// Endpoints:                           54
 // Async Callback:                       1
-// Total number of exported functions:  55
+// Total number of exported functions:  57
 
 #![no_std]
 
@@ -25,6 +25,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         viewFarm => view_farm
         viewFarms => view_farms
         viewFarmTokenContext => view_farm_token_context
+        viewUnlockableXmex => view_unlockable_xmex
         addAdmins => add_admins_endpoint
         removeAdmins => remove_admins_endpoint
         isOwner => is_owner
@@ -68,6 +69,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         unstakeFarm => unstake_farm
         unbondFarm => unbond_farm
         unlock => unlock
+        unlock_early => unlock_early
         compound => compound
         stake => stake
         unstake => unstake
