@@ -306,7 +306,7 @@ pub trait FarmLogicModule:
         }
     }
 
-    #[endpoint(enterEarly)]
+    #[endpoint(unlockEarly)]
     fn unlock_early(&self, token_nonces: MultiValueEncoded<u64>) {
         let xmex_token_id = self.mex_token_id().get();
         let _ = token_nonces
