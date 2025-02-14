@@ -308,7 +308,7 @@ pub trait FarmLogicModule:
 
     #[endpoint(unlockEarly)]
     fn unlock_early(&self, token_nonces: MultiValueEncoded<u64>) {
-        let xmex_token_id = self.mex_token_id().get();
+        let xmex_token_id = self.get_locked_token_id();
         
         for token_nonce in token_nonces {
             if self.unlockable_xmex_token_nonces().contains(&token_nonce) {
@@ -437,11 +437,12 @@ pub trait FarmLogicModule:
                 0,
                 BigUint::zero(),
             );
+        } else {
+            let minted_payment = self.do_mint_jwlxmex(payment_in);
+
+            self.distribute_fee(minted_payment)
         }
-
-        let minted_payment = self.do_mint_jwlxmex(payment_in);
-
-        self.distribute_fee(minted_payment)
+        
     }
 
     fn distribute_fee(&self, minted_payment: EsdtTokenPayment) -> EsdtTokenPayment {
