@@ -314,14 +314,6 @@ pub trait FarmLogicModule:
             if self.unlockable_xmex_token_nonces().contains(&token_nonce) {
                 let token_amount = self.unlockable_xmex_token_amount(token_nonce).get();
                 if token_amount > 0 {
-                    // temp
-                    let sc_balance = self.blockchain().get_sc_balance(&EgldOrEsdtTokenIdentifier::esdt(xmex_token_id.clone()), token_nonce);
-                    require!(
-                        sc_balance == token_amount,
-                        "token_amount must be {}",
-                        sc_balance
-                    );
-                      
                     let payment_in = EsdtTokenPayment::new(xmex_token_id.clone(), token_nonce, token_amount);
                     self.unlock_xmex_early(payment_in);
 
