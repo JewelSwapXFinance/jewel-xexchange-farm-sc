@@ -7,3 +7,6 @@ publish = false
 
 [lib]
 path = "src/lib.rs"
+
+[dependencies.multiversx-sc]
+version = "0.53.2"

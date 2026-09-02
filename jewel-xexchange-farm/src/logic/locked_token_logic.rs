@@ -40,6 +40,28 @@ pub trait LockedTokenLogicModule:
         }
     }
 
+    #[endpoint(withdrawRewards)]
+    fn withdraw_rewards(&self, token_identifier: TokenIdentifier) {
+    self.require_caller_has_owner_or_admin_permissions();
+    let caller = self.blockchain().get_caller();
+    let self_address = self.blockchain().get_sc_address();
+    let reward_amount = self.blockchain().get_esdt_balance(&self_address, &token_identifier, 0);
+
+    // If SC has no balance, exit
+    if reward_amount == 0 {
+        return;
+    }
+
+    // Send entire balance to caller
+    self.send()
+        .direct_esdt(
+            &caller,
+            &token_identifier,
+            0,
+            &reward_amount,
+        );
+}
+
     #[endpoint(distributeRewards)]
     fn distribute_rewards(&self, count: usize) {
         self.require_active();
@@ -74,6 +96,9 @@ pub trait LockedTokenLogicModule:
         let mut mex_amount = BigUint::zero();
         let mut remain_payments = ManagedVec::new();
         for payment in rewards.iter() {
+            if(payment.token_identifier == mex_token_id){
+                continue;
+            }
             if self.jsr_is_valid_swap_route(&payment.token_identifier, &wegld_token_id) {
                 let payment_out = self.jsr_swap(
                     &payment.token_identifier,

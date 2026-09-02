@@ -331,6 +331,9 @@ dependencies = [
 [[package]]
 name = "common-errors"
 version = "0.1.0"
+dependencies = [
+ "multiversx-sc",
+]
 
 [[package]]
 name = "common-path"

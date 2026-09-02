@@ -313,6 +313,23 @@ pub trait FarmLogicModule:
         self.claim_and_compute_user_rewards(&farm_address, &empty_payment);
     }
 
+    #[endpoint(processPendingUnlocks)]
+    fn process_pending_unlocks(&self) {
+        self.require_caller_has_owner_or_admin_permissions();
+
+        let mut pending_mapper = self.pending_unlock_payments();
+        let n = pending_mapper.len();
+        if n == 0 {
+            return;
+        }
+
+        for i in (1..=n).rev() {
+            let payment = pending_mapper.get(i);
+            self.unlock_xmex_early(payment);
+        }
+        pending_mapper.clear();
+    }
+
     fn claim_and_compute_user_rewards(
         &self,
         farm_address: &ManagedAddress,
@@ -393,9 +410,9 @@ pub trait FarmLogicModule:
 
             self.farm_unlock_xmex_amount(&farm_address).update(|v| *v += &payment_in.amount);
             self.total_unlock_xmex_amount().update(|v| *v += &payment_in.amount);
-            
-            // unlockEarly from xexchange
-            self.unlock_xmex_early(payment_in);
+
+            // defer unlockEarly to a separate transaction to avoid out-of-gas
+            self.pending_unlock_payments().push(&payment_in);
 
             return EsdtTokenPayment::new(
                 self.jwlxmex_token().get_token_id(),

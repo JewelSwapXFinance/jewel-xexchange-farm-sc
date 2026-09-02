@@ -107,4 +107,8 @@ pub trait StorageModule
 
     #[storage_mapper("total_unlock_xmex_amount")]
     fn total_unlock_xmex_amount(&self) -> SingleValueMapper<BigUint>;
+
+    #[view(getPendingUnlocks)]
+    #[storage_mapper("pending_unlock_payments")]
+    fn pending_unlock_payments(&self) -> VecMapper<EsdtTokenPayment>;
 }

@@ -6,9 +6,9 @@
 
 // Init:                                 1
 // Upgrade:                              1
-// Endpoints:                           52
+// Endpoints:                           55
 // Async Callback:                       1
-// Total number of exported functions:  55
+// Total number of exported functions:  58
 
 #![no_std]
 
@@ -36,6 +36,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         setInactive => set_inactive_endpoint
         getState => state
         getRewards => rewards
+        getPendingUnlocks => pending_unlock_payments
         initConfig => init_config
         registerWrappedFarmToken => register_wrapped_farm_token
         registerUnstakeFarmToken => register_unstake_farm_token
@@ -58,6 +59,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         getMinimumFarmingEpoch => get_minimum_farming_epochs
         getUnlockedTokens => get_unlocked_tokens
         claimFeesCollectorRewards => claim_fees_collector_rewards
+        withdrawRewards => withdraw_rewards
         distributeRewards => distribute_rewards
         extendLockPeriod => extend_lock_period
         mintJwlxmex => mint_jwlxmex
@@ -69,6 +71,7 @@ multiversx_sc_wasm_adapter::endpoints! {
         unbondFarm => unbond_farm
         unlock => unlock
         compound => compound
+        processPendingUnlocks => process_pending_unlocks
         stake => stake
         unstake => unstake
         addStakingRewards => add_staking_rewards
