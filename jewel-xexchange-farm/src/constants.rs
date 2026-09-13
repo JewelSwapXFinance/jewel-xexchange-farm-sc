@@ -18,3 +18,8 @@ pub const FEE_TREASURY_ID: usize = 0;
 pub const FEE_SJWLXMEX_ID: usize = 1;
 
 pub const JWLXMEX_DEFAULT_AMOUNT: u64 = 1_000_000_000_000_000_000; // 1 jwlxmex
+
+// How many queued XMEX unlocks processPendingUnlocks takes when the caller does
+// not say. One is the only size proven to matter: the full 8-entry queue reverts
+// with "not enough gas" at the 600M per-tx cap.
+pub const DEFAULT_PENDING_UNLOCK_BATCH: usize = 1;

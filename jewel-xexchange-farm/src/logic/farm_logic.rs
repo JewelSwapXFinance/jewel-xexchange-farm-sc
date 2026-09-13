@@ -314,20 +314,35 @@ pub trait FarmLogicModule:
     }
 
     #[endpoint(processPendingUnlocks)]
-    fn process_pending_unlocks(&self) {
+    fn process_pending_unlocks(&self, opt_count: OptionalValue<usize>) {
         self.require_caller_has_owner_or_admin_permissions();
 
         let mut pending_mapper = self.pending_unlock_payments();
-        let n = pending_mapper.len();
-        if n == 0 {
+        let len = pending_mapper.len();
+        if len == 0 {
             return;
         }
 
-        for i in (1..=n).rev() {
-            let payment = pending_mapper.get(i);
+        // Each unlock_xmex_early is an execute_on_dest_context into the energy
+        // factory and is expensive enough that a whole queue does not fit under
+        // the 600M per-tx cap — draining all 8 entries reverted with "not enough
+        // gas". Callers pass how many to take; omitting the argument keeps the
+        // already-deployed backend working and takes the safe minimum of one.
+        let requested = match opt_count {
+            OptionalValue::Some(count) => count,
+            OptionalValue::None => DEFAULT_PENDING_UNLOCK_BATCH,
+        };
+        let to_process = if requested < len { requested } else { len };
+
+        // Drain from the tail: swap_remove on the last index is a plain pop, and
+        // removing each entry as it is unlocked means a successful transaction
+        // always commits the progress it made instead of clearing only at the end.
+        for _ in 0..to_process {
+            let last = pending_mapper.len();
+            let payment = pending_mapper.get(last);
             self.unlock_xmex_early(payment);
+            pending_mapper.swap_remove(last);
         }
-        pending_mapper.clear();
     }
 
     fn claim_and_compute_user_rewards(
