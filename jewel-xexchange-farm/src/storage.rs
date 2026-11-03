@@ -111,4 +111,9 @@ pub trait StorageModule
     #[view(getPendingUnlocks)]
     #[storage_mapper("pending_unlock_payments")]
     fn pending_unlock_payments(&self) -> VecMapper<EsdtTokenPayment>;
+
+    // MEX claimed from token-unstake by claimUnlocked, not yet swapped and distributed
+    #[view(getUnlockedMexPending)]
+    #[storage_mapper("unlocked_mex_pending")]
+    fn unlocked_mex_pending(&self) -> SingleValueMapper<BigUint>;
 }
