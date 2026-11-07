@@ -10,3 +10,7 @@ wallets
 upgrade.json
 .vscode
 *.interaction.json
+.DS_Store
+**/.DS_Store
+cg.json
+/wasm/
