@@ -253,19 +253,60 @@ pub trait FarmLogicModule:
         user_payments
     }
 
+    // `unlock` = claimUnlocked + distributeUnlocked in one transaction, kept so the
+    // existing backend cron keeps working. Since token-unstake caps
+    // claimUnlockedTokens at MAX_CLAIM_UNLOCKED_TOKENS = 20 entries per call, the
+    // claim alone takes most of the 600M per-tx cap for this contract, so the
+    // two halves can also run as separate transactions: claimUnlocked only
+    // claims and parks the MEX, distributeUnlocked swaps and distributes it.
     #[endpoint]
     fn unlock(&self) {
-        // unlock
+        self.claim_unlocked_into_pending();
+        self.distribute_pending_unlocked();
+    }
+
+    #[endpoint(claimUnlocked)]
+    fn claim_unlocked_endpoint(&self) -> BigUint {
+        self.require_caller_has_owner_or_admin_permissions();
+        self.claim_unlocked_into_pending()
+    }
+
+    #[endpoint(distributeUnlocked)]
+    fn distribute_unlocked_endpoint(&self) {
+        self.require_caller_has_owner_or_admin_permissions();
+        self.distribute_pending_unlocked();
+    }
+
+    // Claims up to 20 matured entries from token-unstake and adds the MEX to
+    // unlocked_mex_pending. Returns the MEX amount claimed by this call.
+    fn claim_unlocked_into_pending(&self) -> BigUint {
         let unlock_payments = self.claim_unlocked_tokens_endpoint();
+
+        let mex_token_id = self.mex_token_id().get();
+        let mut mex_amount = BigUint::zero();
+        for unlock_payment in unlock_payments {
+            // token-unstake only returns base MEX; anything else is left untouched
+            // rather than reverting, which would jam the queue for good
+            if unlock_payment.token_identifier == mex_token_id && unlock_payment.token_nonce == 0 {
+                mex_amount += unlock_payment.amount;
+            }
+        }
+
+        self.unlocked_mex_pending().update(|v| *v += &mex_amount);
+        mex_amount
+    }
+
+    // Swaps all parked MEX to JWLXMEX and distributes it pro-rata over
+    // farm_unlock_xmex_amount / total_unlock_xmex_amount (both cumulative, as before).
+    fn distribute_pending_unlocked(&self) {
+        let mex_amount = self.unlocked_mex_pending().take();
+        if mex_amount == 0 {
+            return;
+        }
 
         // swap to jwlxmex
         let mex_token_id = self.mex_token_id().get();
         let jwlxmex_token_id = self.jwlxmex_token().get_token_id();
-
-        let mut mex_amount = BigUint::zero();
-        for unlock_payment in unlock_payments {
-            mex_amount = mex_amount + unlock_payment.amount;
-        }
         let jwlxmex_payment = self.jsr_swap(&mex_token_id, &jwlxmex_token_id, &mex_amount);
 
         // distribute rewards
