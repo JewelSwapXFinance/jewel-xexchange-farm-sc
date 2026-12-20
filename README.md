@@ -66,4 +66,4 @@ are kept as a record in [`UNLOCK-GAS-INVESTIGATION.md`](./UNLOCK-GAS-INVESTIGATI
 
 ## License
 
-See `LICENSE`. (Pending — to be set by JewelSwap before wider distribution.)
+GPL-3.0. See [`LICENSE`](./LICENSE).
