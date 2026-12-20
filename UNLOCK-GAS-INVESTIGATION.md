@@ -1,8 +1,17 @@
 # `unlock_early` gas investigation — xExchange farm
 
-**Status:** unresolved. Compound is fixed; the deferred-unlock queue is not.
-**Last updated:** 2026-09-03 (epoch 2226)
+**Status:** the queue drains one entry per transaction by design; the per-entry
+cost inside xExchange's energy factory is the open item.
+**Last updated:** 2026-12-20
 **Contract:** `erd1qqqqqqqqqqqqqpgq9slqavjm7pglxgzuskwlvnq53gnk02vndfysq95mpq`
+
+> **Update 2026-12-20.** The `count=1` drain works as intended: ten consecutive
+> `processPendingUnlocks` calls on 2026-12-16 each succeeded, one entry apiece, at the
+> full 600M gas limit. So the integration is functional — the queue does clear. What
+> remains is that each `unlock_early` into xExchange's energy factory is expensive
+> (~558M and climbing), so a single entry can still exceed the cap and fail. That is a
+> cost inside xExchange's contract, raised with them separately; nothing in this repo
+> can make the call cheaper.
 
 ---
 
