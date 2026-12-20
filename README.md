@@ -56,13 +56,13 @@ sequence of asynchronous calls into xExchange's pair, farm and energy-factory co
 which cannot be exercised without full mock implementations of those contracts. They are
 validated on devnet and mainnet instead.
 
-## Known limitation — XMEX early-unlock gas
+## XMEX early-unlock gas
 
-Draining the deferred-unlock queue costs ~558M+ gas **per entry**, and the cost climbs
-linearly, so `processPendingUnlocks` processes one entry per transaction and can still
-approach the 600M network cap. The cost is incurred inside xExchange's energy-factory
-`unlock_early` call, not in this contract's loop around it. Details, measurements and
-timeline: [`UNLOCK-GAS-INVESTIGATION.md`](./UNLOCK-GAS-INVESTIGATION.md).
+Early-unlocking XMEX runs close to the 600M network gas cap, so the deferred-unlock
+queue is drained one entry per transaction (`DEFAULT_PENDING_UNLOCK_BATCH = 1`). An
+xExchange token-unstake upgrade in November 2026 cleared an earlier deadlock on this
+path; the queue drains normally now. The full investigation, measurements and timeline
+are kept as a record in [`UNLOCK-GAS-INVESTIGATION.md`](./UNLOCK-GAS-INVESTIGATION.md).
 
 ## License
 
